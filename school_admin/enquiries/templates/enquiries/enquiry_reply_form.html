@@ -1,0 +1,22 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 mx-auto rounded-3" style="max-width:650px;">
+        <div class="card-header bg-gradient bg-success text-white d-flex align-items-center">
+            <i class="bi bi-reply me-2"></i>
+            <h5 class="mb-0">Reply to Enquiry</h5>
+        </div>
+        <form method="post" class="card-body">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="response" class="form-label">Your Response</label>
+                <textarea name="response" id="response" rows="4" class="form-control" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-success px-4 shadow-sm">
+                <i class="bi bi-send me-1"></i> Send Reply
+            </button>
+            <a href="{% url 'enquiry_detail' enquiry.id %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <!-- Page Title -->
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm" 
+         style="background: linear-gradient(90deg, #11998e, #38ef7d);">
+        <h4 class="text-white mb-0 fw-bold">
+            <i class="bi bi-sun-fill"></i> All Holidays
+        </h4>
+        {% if holidays %}
+            {% if user.is_superuser %}
+                <a href="{% url 'holiday_create' %}" class="btn btn-success btn-sm shadow-sm rounded-pill">
+                    <i class="bi bi-plus-circle"></i> Add Holiday
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Holidays Section -->
+    {% if holidays %}
+    <div class="row g-4">
+        {% for holiday in holidays %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="card holiday-card shadow-lg border-0 rounded-3 h-100">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="fw-bold mb-3 text-success">
+                        <i class="bi bi-calendar-event"></i> {{ holiday.name }}
+                    </h5>
+                    
+                    {% if holiday.description %}
+                        <p class="mb-2 flex-grow-1"><b>Description:</b> {{ holiday.description }}</p>
+                    {% endif %}
+                    
+                    {% if holiday.date %}
+                        <p class="mb-3"><i class="bi bi-calendar3"></i> <b>Date:</b> {{ holiday.date }}</p>
+                    {% endif %}
+                    
+                    {% if user.is_superuser %}
+                        <div class="d-flex justify-content-end mt-auto">
+                            <a href="{% url 'holiday_update' holiday.pk %}" class="me-3 text-success" title="Edit">
+                                <i class="bi bi-pencil-square fs-5"></i>
+                            </a>
+                            <a href="{% url 'holiday_delete' holiday.pk %}" class="text-danger" title="Delete">
+                                <i class="bi bi-trash-fill fs-5"></i>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="card shadow-lg border-0 rounded-3 bg-dark">
+        <div class="card-body">
+            <div class="text-center p-5 rounded shadow-lg no-holiday-card">
+                <i class="bi bi-calendar-x display-3 text-warning mb-3"></i>
+                <h5 class="text-white">No holidays found</h5>
+                {% if user.is_superuser %}
+                    <a href="{% url 'holiday_create' %}" class="btn btn-success btn-sm shadow-sm rounded-pill mt-2">
+                        <i class="bi bi-plus-circle"></i> Add Holiday
+                    </a>
+                    <p class="text-white mt-3">Click "Add Holiday" to create a new holiday.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Custom CSS -->
+<style>
+    body {
+        background-color: #232946;
+    }
+    .holiday-card {
+        background: #1e1e2f;
+        color: #fff;
+        transition: all 0.3s ease-in-out;
+    }
+    .holiday-card:hover {
+        transform: translateY(-4px);
+        background: #2a2a3d;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+    .no-holiday-card {
+        background: #2c2c3a;
+        transition: 0.3s;
+    }
+    .no-holiday-card:hover {
+        background: #3a3a4d;
+    }
+    a {
+        text-decoration: none;
+    }
+    a:hover {
+        opacity: 0.85;
+    }
+    .btn {
+        font-weight: 500;
+        padding: 6px 14px;
+    }
+</style>
+
+{% endblock %}

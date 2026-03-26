@@ -1,0 +1,8 @@
+#### pending works  ----->
+
+
+3) admision appoved then collect parent email and contact number saved with their group ----> done
+4) send email notification via email or whatsapp group
+5) exam schedule/updating then email notification send  ---> done
+6) enquiry endpoint to be developed when enquiry send then receive notification on email and portal system alerts --> 
+7) 

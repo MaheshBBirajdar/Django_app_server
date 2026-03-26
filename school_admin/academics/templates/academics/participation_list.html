@@ -1,0 +1,110 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- Page Title -->
+  <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm" 
+       style="background: linear-gradient(90deg, #0f2027, #203a43, #2c5364);">
+      <h4 class="text-white mb-0 fw-bold">
+          <i class="bi bi-people-fill"></i> All Participants
+      </h4>
+      <div class="d-flex gap-2">
+          <a href="{% url 'activity_all' %}" class="btn btn-success btn-sm shadow-sm rounded-pill"> 
+              <i class="bi bi-arrow-left-circle"></i> Go Back
+          </a>
+          {% if user.is_superuser %}
+            <a href="{% url 'add_participation' %}" class="btn btn-primary btn-sm shadow-sm rounded-pill"> 
+                <i class="bi bi-person-plus-fill me-1"></i> Add Participant
+            </a>
+          {% endif %}
+      </div>
+  </div>
+
+  <!-- Participants Table -->
+  <div class="card shadow-lg border-0 rounded-3 bg-dark">
+    <div class="card-body">
+      <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+        <table class="table table-hover table-striped align-middle mb-0 text-center table-dark">
+          <thead class="bg-gradient">
+            <tr>
+              <th>Sr No</th>
+              <th scope="col">Student</th>
+              <th scope="col">Activity</th>
+              <th scope="col">Status</th>
+              <th scope="col">Registration Date</th>
+              {% if user.is_superuser %}
+                <th scope="col">Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in participations %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ p.student.first_name }} {{ p.student.last_name }}</td>
+                <td>{{ p.activity.name }}</td>
+                <td>
+                  {% if p.status == 'Registered' %}
+                    <span class="badge bg-success">{{ p.status }}</span>
+                  {% elif p.status == 'Cancelled' %}
+                    <span class="badge bg-danger">{{ p.status }}</span>
+                  {% else %}
+                    <span class="badge bg-secondary">{{ p.status }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ p.registration_date }}</td>
+                {% if user.is_superuser %}
+                  <td>
+                      {% if p.status == 'Registered' %}
+                          <a href="{% url 'cancel_participation' p.id %}" 
+                            class="btn btn-sm btn-outline-danger rounded-pill">
+                            <i class="bi bi-x-circle"></i> Cancel
+                          </a>
+                      {% else %}
+                          <span class="text-white">No action</span>
+                      {% endif %}
+                  </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-white py-4">
+                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                No participants found
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom CSS -->
+<style>
+  body {
+      background-color: #121212;
+  }
+  .table thead {
+      background: linear-gradient(90deg, #434343, #000000);
+      color: #fff;
+  }
+  .table tbody tr:hover {
+      background-color: #2a2a3d !important;
+      transition: 0.2s;
+  }
+  .btn {
+      font-weight: 500;
+      padding: 6px 14px;
+  }
+  a {
+      text-decoration: none;
+  }
+  a:hover {
+      opacity: 0.85;
+  }
+</style>
+
+{% endblock %}

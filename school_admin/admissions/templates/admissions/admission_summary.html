@@ -1,0 +1,103 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div>
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+            <div class="header-section animate__animated mb-2">
+                <div class="row align-items-center">
+                    <div class="col-12">
+                        <h4 class="text-black mb-2 fw-bold"><i class="bi bi-clipboard-data me-2"></i>Admission Summary: (<small>{{ year }}</small>)</h4>
+                        <div>
+                            <div class="tab-nav">
+                                <!-- Tabs for counts -->
+                                <div class="tab-item">
+                                    <span id="total-count" class="h5 text-dark mb-1">0</span>
+                                    <span class="tab-label text-white">Total Application</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span id="approved-count" class="h5 text-info mb-1">0</span>
+                                    <span class="tab-label text-white">Approved</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span id="pending-count" class="h5 text-warning mb-1">0</span>
+                                    <span class="tab-label text-white">Pending</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span id="cancelled-count" class="h5 text-danger mb-1">0</span>
+                                    <span class="tab-label text-white">Cancelled</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="row align-items-center">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    {% if user.is_superuser %}
+                                        <div class="button-group"> 
+                                            <a href="{% url 'export_admission_summary' %}" class="btn btn-sm btn-gradient-secondary">Export Data</a>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+                <table class="table table-hover table-bordered align-middle">
+                    <thead class="table-dark">
+                        <tr style="text-align: center;">
+                            <th scope="col">Sr No</th>
+                            <th scope="col">Class</th>
+                            <th scope="col">Count</th>
+                            <th scope="col">Approved</th>
+                            <th scope="col">Pending</th>
+                            <th scope="col">Cancelled</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in class_summary %}
+                        <tr style="text-align: center;">
+                            <td>{{ forloop.counter }}</td>
+                            <td style="text-align: left;">{{ row.student_class__student_class__name }}</td>
+                            <td>{{ row.total }}</td>
+                            <td class="text-success fw-bold">{{ row.approved }}</td>
+                            <td class="text-warning fw-bold">{{ row.pending }}</td>
+                            <td class="text-danger fw-bold">{{ row.cancelled }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const columns = [
+            { selector: 'table tbody tr td:nth-child(3)', targetId: 'total-count' },
+            { selector: 'table tbody tr td:nth-child(4)', targetId: 'approved-count' },
+            { selector: 'table tbody tr td:nth-child(5)', targetId: 'pending-count' },
+            { selector: 'table tbody tr td:nth-child(6)', targetId: 'cancelled-count' }
+        ];
+
+        columns.forEach(col => {
+            let sum = 0;
+            const cells = document.querySelectorAll(col.selector);
+            cells.forEach(cell => {
+                const value = parseInt(cell.innerText, 10);
+                if (!isNaN(value)) sum += value;
+            });
+            document.getElementById(col.targetId).innerText = sum;
+        });
+    });
+</script>
+
+{% endblock %}

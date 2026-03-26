@@ -1,0 +1,640 @@
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-primary text-white rounded-top">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-images"></i> Picnic Photo Gallery
+                        </h3>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-light text-primary fs-6">
+                                {{ total_photos }} Photos
+                            </span>
+                            <span class="badge bg-light text-primary fs-6">
+                                {{ total_groups }} Trips
+                            </span>
+                            <a href="{% url 'picnic_photos_upload' %}" 
+                               class="btn btn-light btn-sm rounded-pill">
+                                <i class="bi bi-plus-circle"></i> Add Photos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-4">
+                    {% if grouped_photos %}
+                        {% for title, photos in grouped_photos.items %}
+                            <div class="photo-group mb-5">
+                                <!-- Group Title Header -->
+                                <div class="group-header mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h4 class="group-title mb-0">
+                                            <i class="bi bi-folder-fill text-primary me-2"></i>
+                                            {{ title }}
+                                        </h4>
+                                        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill">
+                                            {{ photos|length }} photo{{ photos|length|pluralize }}
+                                        </span>
+                                    </div>
+                                    <hr class="group-divider">
+                                </div>
+                                
+                                <!-- Photos Grid for this group - Folder Style -->
+                                <div class="folder-grid">
+                                    {% for photo in photos %}
+                                        <div class="folder-item" 
+                                             data-photo-id="{{ photo.id }}"
+                                             data-photo-url="{{ photo.image.url }}"
+                                             data-photo-title="{{ title }}"
+                                             data-group-index="{{ forloop.parentloop.counter }}"
+                                             data-photo-index="{{ forloop.counter }}">
+                                            <div class="photo-thumbnail">
+                                                <img src="{{ photo.image.url }}" 
+                                                     alt="{{ title }}" 
+                                                     class="thumbnail-image">
+                                                <div class="photo-overlay">
+                                                    <i class="bi bi-eye text-white"></i>
+                                                </div>
+                                            </div>
+                                            <div class="folder-name">
+                                                Photo {{ forloop.counter }}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state text-center py-5">
+                            <div class="empty-icon mb-4">
+                                <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                            </div>
+                            <h4 class="text-muted mb-3">No photos uploaded yet</h4>
+                            <p class="text-muted mb-4">Start building your picnic memory gallery by uploading some photos!</p>
+                            <a href="{% url 'picnic_photos_upload' %}" 
+                               class="btn btn-primary btn-lg rounded-pill">
+                                <i class="bi bi-plus-circle"></i> Upload Your First Photo
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                {% if grouped_photos %}
+                    <div class="card-footer bg-light text-center">
+                        <a href="{% url 'picnic_photos_upload' %}" 
+                           class="btn btn-outline-primary rounded-pill">
+                            <i class="bi bi-cloud-upload"></i> Upload More Photos
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Photo Modal -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-labelledby="photoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <div class="modal-title-container flex-grow-1">
+                    <h5 class="modal-title" id="photoModalLabel">Photo Details</h5>
+                    <small class="text-muted" id="photoLocation"></small>
+                </div>
+                
+                <!-- Three Dots Menu -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-dark p-1" type="button" id="photoOptionsMenu" 
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-three-dots-vertical fs-5"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="photoOptionsMenu">
+                        <li><a class="dropdown-item" href="#" onclick="downloadPhoto()">
+                            <i class="bi bi-download me-2"></i>Download
+                        </a></li>
+                        <li><a class="dropdown-item" href="#" onclick="sharePhoto()">
+                            <i class="bi bi-share me-2"></i>Share
+                        </a></li>
+                        <li><a class="dropdown-item" href="#" onclick="showPhotoInfo()">
+                            <i class="bi bi-info-circle me-2"></i>Photo Info
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="deletePhoto()">
+                            <i class="bi bi-trash me-2"></i>Delete
+                        </a></li>
+                    </ul>
+                </div>
+                
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body text-center p-2">
+                <div class="photo-container">
+                    <img id="modalPhoto" src="" alt="" class="img-fluid rounded shadow-lg">
+                </div>
+            </div>
+            
+            <div class="modal-footer border-0 pt-2">
+                <div class="photo-details w-100">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Size</small>
+                            <span id="photoSize">--</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Date</small>
+                            <span id="photoDate">--</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Dimensions</small>
+                            <span id="photoDimensions">--</span>
+                        </div>
+                        <div class="col-md-3">
+                            <small class="text-muted d-block">Type</small>
+                            <span id="photoType">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Photo Info Modal -->
+<div class="modal fade" id="photoInfoModal" tabindex="-1" aria-labelledby="photoInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="photoInfoModalLabel">
+                    <i class="bi bi-info-circle me-2"></i>Photo Information
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="info-grid">
+                    <div class="info-item">
+                        <strong>File Name:</strong> <span id="infoFileName">--</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>File Size:</strong> <span id="infoFileSize">--</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Upload Date:</strong> <span id="infoUploadDate">--</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Dimensions:</strong> <span id="infoPhotoDimensions">--</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>File Type:</strong> <span id="infoPhotoType">--</span>
+                    </div>
+                    <div class="info-item">
+                        <strong>Photo ID:</strong> <span id="infoPhotoId">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .photo-group {
+        margin-bottom: 3rem;
+    }
+    
+    .group-header {
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .group-title {
+        color: #495057;
+        font-weight: 600;
+        font-size: 1.25rem;
+    }
+    
+    .group-divider {
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+        border-top: 2px solid #dee2e6;
+        opacity: 0.8;
+    }
+    
+    /* Folder Style Layout */
+    .folder-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 20px;
+        padding: 10px 0;
+    }
+    
+    .folder-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: #fff;
+        border: 2px solid #e9ecef;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .folder-item:hover {
+        border-color: #007bff;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(0, 123, 255, 0.15);
+    }
+    
+    .photo-thumbnail {
+        width: 100px;
+        height: 80px;
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        border: 2px solid #fff;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        margin-bottom: 10px;
+    }
+    
+    .thumbnail-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .photo-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: all 0.3s ease;
+    }
+    
+    .folder-item:hover .photo-overlay {
+        opacity: 1;
+    }
+    
+    .folder-item:hover .thumbnail-image {
+        transform: scale(1.1);
+    }
+    
+    .folder-name {
+        text-align: center;
+        font-size: 0.85rem;
+        color: #6c757d;
+        font-weight: 500;
+        word-break: break-word;
+        max-width: 120px;
+    }
+    
+    .folder-item:hover .folder-name {
+        color: #007bff;
+        font-weight: 600;
+    }
+    
+    /* Modal Styles */
+    .modal-xl {
+        max-width: 90vw;
+    }
+    
+    .modal-content {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+    
+    .modal-title-container {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .photo-container {
+        max-height: 70vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+    }
+    
+    #modalPhoto {
+        max-height: 70vh;
+        max-width: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+    }
+    
+    .photo-details {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 10px;
+    }
+    
+    .dropdown-menu {
+        border: none;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-radius: 10px;
+        padding: 8px 0;
+    }
+    
+    .dropdown-item {
+        padding: 8px 20px;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+    }
+    
+    .dropdown-item:hover {
+        background: #f8f9fa;
+        transform: translateX(5px);
+    }
+    
+    .info-grid {
+        display: grid;
+        gap: 15px;
+    }
+    
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .empty-state {
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .empty-icon {
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .btn-sm.rounded-pill {
+        padding: 6px 12px;
+        font-size: 0.875rem;
+    }
+    
+    .btn-lg.rounded-pill {
+        padding: 12px 24px;
+        font-size: 1.1rem;
+    }
+    
+    .btn.rounded-pill {
+        border-radius: 25px !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .badge {
+        font-weight: 500;
+    }
+    
+    .bg-primary-subtle {
+        background-color: rgba(13, 110, 253, 0.1) !important;
+    }
+    
+    .text-primary-emphasis {
+        color: #0d6efd !important;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .folder-grid {
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .folder-item {
+            padding: 8px;
+        }
+        
+        .photo-thumbnail {
+            width: 80px;
+            height: 65px;
+        }
+        
+        .modal-xl {
+            max-width: 95vw;
+        }
+        
+        .photo-container {
+            max-height: 60vh;
+            padding: 10px;
+        }
+        
+        #modalPhoto {
+            max-height: 60vh;
+        }
+    }
+</style>
+
+<script>
+    let currentPhotoData = {};
+
+    // Open photo modal with details
+    function openPhotoModal(imageUrl, title, photoId, groupIndex, photoIndex) {
+        const modal = new bootstrap.Modal(document.getElementById('photoModal'));
+        const modalPhoto = document.getElementById('modalPhoto');
+        const modalTitle = document.getElementById('photoModalLabel');
+        const photoLocation = document.getElementById('photoLocation');
+        
+        // Set basic info
+        modalPhoto.src = imageUrl;
+        modalPhoto.alt = title;
+        modalTitle.textContent = `Photo ${photoIndex}`;
+        photoLocation.textContent = title;
+        
+        // Store current photo data
+        currentPhotoData = {
+            url: imageUrl,
+            title: title,
+            id: photoId,
+            groupIndex: groupIndex,
+            photoIndex: photoIndex
+        };
+        
+        // Load image and get dimensions
+        const img = new Image();
+        img.onload = function() {
+            document.getElementById('photoDimensions').textContent = `${this.naturalWidth} × ${this.naturalHeight}`;
+            document.getElementById('infoPhotoDimensions').textContent = `${this.naturalWidth} × ${this.naturalHeight}`;
+        };
+        img.src = imageUrl;
+        
+        // Set other details (you can customize these based on your data)
+        document.getElementById('photoSize').textContent = 'Loading...';
+        document.getElementById('photoDate').textContent = new Date().toLocaleDateString();
+        document.getElementById('photoType').textContent = getFileExtension(imageUrl).toUpperCase();
+        
+        // Set info modal data
+        document.getElementById('infoFileName').textContent = `photo_${photoId}.${getFileExtension(imageUrl)}`;
+        document.getElementById('infoFileSize').textContent = 'Loading...';
+        document.getElementById('infoUploadDate').textContent = new Date().toLocaleDateString();
+        document.getElementById('infoPhotoType').textContent = getFileExtension(imageUrl).toUpperCase();
+        document.getElementById('infoPhotoId').textContent = photoId;
+        
+        // Get file size (approximate)
+        getImageSize(imageUrl);
+        
+        modal.show();
+    }
+    
+    // Get file extension from URL
+    function getFileExtension(url) {
+        return url.split('.').pop().toLowerCase();
+    }
+    
+    // Get image file size
+    function getImageSize(url) {
+        fetch(url, {method: 'HEAD'})
+            .then(response => {
+                const size = response.headers.get('content-length');
+                if (size) {
+                    const sizeInKB = Math.round(size / 1024);
+                    const sizeInMB = (size / (1024 * 1024)).toFixed(2);
+                    const displaySize = sizeInKB > 1024 ? `${sizeInMB} MB` : `${sizeInKB} KB`;
+                    
+                    document.getElementById('photoSize').textContent = displaySize;
+                    document.getElementById('infoFileSize').textContent = displaySize;
+                }
+            })
+            .catch(() => {
+                document.getElementById('photoSize').textContent = 'Unknown';
+                document.getElementById('infoFileSize').textContent = 'Unknown';
+            });
+    }
+    
+    // Download photo function
+    function downloadPhoto() {
+        if (currentPhotoData.url) {
+            const link = document.createElement('a');
+            link.href = currentPhotoData.url;
+            link.download = `photo_${currentPhotoData.id}.${getFileExtension(currentPhotoData.url)}`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+    
+    // Share photo function
+    function sharePhoto() {
+        if (navigator.share && currentPhotoData.url) {
+            navigator.share({
+                title: 'Picnic Photo',
+                text: `Check out this photo from ${currentPhotoData.title}`,
+                url: currentPhotoData.url
+            }).catch(console.error);
+        } else {
+            // Fallback: Copy to clipboard
+            navigator.clipboard.writeText(currentPhotoData.url).then(() => {
+                alert('Photo URL copied to clipboard!');
+            });
+        }
+    }
+    
+    // Show photo info modal
+    function showPhotoInfo() {
+        const photoModal = bootstrap.Modal.getInstance(document.getElementById('photoModal'));
+        photoModal.hide();
+        
+        setTimeout(() => {
+            const infoModal = new bootstrap.Modal(document.getElementById('photoInfoModal'));
+            infoModal.show();
+        }, 300);
+    }
+    
+    // Delete photo function (you'll need to implement the backend logic)
+    function deletePhoto() {
+        if (confirm('Are you sure you want to delete this photo? This action cannot be undone.')) {
+            // Add your delete logic here
+            // For example: send DELETE request to your backend
+            console.log('Deleting photo with ID:', currentPhotoData.id);
+            alert('Delete functionality needs to be implemented in your backend.');
+        }
+    }
+    
+    // Keyboard navigation in modal
+    document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('photoModal');
+        if (modal.classList.contains('show')) {
+            if (e.key === 'Escape') {
+                bootstrap.Modal.getInstance(modal).hide();
+            } else if (e.key === 'ArrowLeft') {
+                // Navigate to previous photo (implement if needed)
+                console.log('Previous photo');
+            } else if (e.key === 'ArrowRight') {
+                // Navigate to next photo (implement if needed)
+                console.log('Next photo');
+            }
+        }
+    });
+    
+    // Add click event listeners to folder items
+    document.addEventListener('DOMContentLoaded', function() {
+        // Photo modal click handlers
+        document.querySelectorAll('.folder-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const photoUrl = this.dataset.photoUrl;
+                const photoTitle = this.dataset.photoTitle;
+                const photoId = this.dataset.photoId;
+                const groupIndex = this.dataset.groupIndex;
+                const photoIndex = this.dataset.photoIndex;
+                
+                openPhotoModal(photoUrl, photoTitle, photoId, groupIndex, photoIndex);
+            });
+        });
+        
+        // Smooth scroll to photo groups
+        document.querySelectorAll('.group-title').forEach(title => {
+            title.style.cursor = 'pointer';
+            title.addEventListener('click', function() {
+                this.closest('.photo-group').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        });
+    });
+</script>
+
+{% endblock %}

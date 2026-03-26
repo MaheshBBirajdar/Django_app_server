@@ -1,0 +1,56 @@
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h4>{% if form.instance.pk %}Edit Syllabus{% else %}Add Syllabus{% endif %}</h4>
+        </div>
+        <div class="card-body">
+          <form method="post" enctype="multipart/form-data" id="syllabusForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              {{ form.student_class.label_tag }}
+              {{ form.student_class }}
+            </div>
+
+            <div class="mb-3">
+              {{ form.subject.label_tag }}
+              {{ form.subject }}
+            </div>
+
+            {{ form.title|as_crispy_field }}
+            {{ form.description|as_crispy_field }}
+            {{ form.file|as_crispy_field }}
+            {{ form.effective_from|as_crispy_field }}
+            {{ form.effective_to|as_crispy_field }}
+            {{ form.is_active|as_crispy_field }}
+
+            <div class="d-flex justify-content-end mt-3">
+              <button type="submit" class="btn btn-success">Save</button>
+              <a href="{% url 'class_detail' class_id %}" class="btn btn-secondary ms-2">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // When user changes the class dropdown, auto-submit the form so server can repopulate subjects
+  const cls = document.getElementById("id_student_class");
+  if (cls) {
+    cls.addEventListener("change", function () {
+      // submit as GET so form remains clean and user can see filtered subjects
+      // We must convert current form into GET params: just submit as POST is also fine
+      // For simplicity submit POST (server supports reading from request.POST)
+      document.getElementById("syllabusForm").submit();
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 mx-auto rounded-3" style="max-width:650px;">
+        <div class="card-header bg-gradient bg-secondary text-white d-flex align-items-center">
+            <i class="bi bi-x-circle me-2"></i>
+            <h5 class="mb-0">Close Enquiry</h5>
+        </div>
+        <form method="post" class="card-body">
+            {% csrf_token %}
+            <p class="mb-3">Are you sure you want to close this enquiry?</p>
+            <button type="submit" class="btn btn-success px-4 shadow-sm">
+                Yes, Close Enquiry
+            </button>
+            <a href="{% url 'enquiry_detail' enquiry.id %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

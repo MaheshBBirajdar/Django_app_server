@@ -1,0 +1,133 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0 mx-auto rounded-3" style="max-width:650px;">
+        <div class="card-header bg-gradient bg-primary text-white d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <h5 class="mb-0">Enquiry Details</h5>
+        </div>
+        <div class="card-body">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Name:</strong> {{ enquiry.name }}</li>
+                <li class="list-group-item"><strong>Email:</strong> {{ enquiry.email|default:'-' }}</li>
+                <li class="list-group-item"><strong>Phone:</strong> {{ enquiry.phone|default:'-' }}</li>
+                <li class="list-group-item"><strong>Type:</strong> {{ enquiry.get_enquiry_type_display }}</li>
+                <li class="list-group-item"><strong>Status:</strong> {{ enquiry.status }}</li>
+                <li class="list-group-item"><strong>Message:</strong><br>{{ enquiry.message }}</li>
+            </ul>
+
+            {% if enquiry.response %}
+                <hr>
+                <p><strong>Response:</strong><br>{{ enquiry.response }}</p>
+                <p><strong>Responded At:</strong> {{ enquiry.responded_at|date:'d M Y H:i' }}</p>
+                {% if enquiry.status == 'CLOSED' %}
+                    <div>
+                        <i class="bi bi-check-circle me-1"></i>
+                        This enquiry was closed on {{ enquiry.closed_at|date:'d M Y H:i' }}.
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="card-footer d-flex justify-content-end gap-2">
+            {% if user.is_superuser %}
+                {% if enquiry.status == 'RESPONDED' %}
+                    <a href="{% url 'enquiry_close' enquiry.id %}" class="btn btn-danger btn-sm">
+                        <i class="bi bi-x-lg me-1"></i> Close
+                    </a>
+                    <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+                {% elif enquiry.status == 'CLOSED' %}
+                    <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+                {% else %}
+                    <a href="{% url 'enquiry_reply' enquiry.id %}" class="btn btn-success btn-sm">
+                        <i class="bi bi-reply me-1"></i> Reply
+                    </a>
+                    <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Card Styling */
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+}
+
+/* Card headers */
+.card-header {
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+    display: flex;
+    align-items: center;
+}
+.card-header i {
+    font-size: 1.2rem;
+    margin-right: 8px;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+.btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+}
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 0.85rem;
+}
+
+/* Forms */
+form p {
+    margin-bottom: 1rem;
+}
+input, textarea, select {
+    border-radius: 8px !important;
+}
+label {
+    font-weight: 500;
+    color: #333;
+}
+
+/* Enquiry list cards */
+.card .card-footer {
+    border-top: 1px solid #eaeaea;
+}
+.badge {
+    font-size: 0.8rem;
+    padding: 0.4em 0.7em;
+    border-radius: 8px;
+}
+
+/* Page heading */
+h3, h2 {
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* Delete warning text */
+.text-muted {
+    font-size: 0.95rem;
+}
+
+/* Utility classes */
+.gap-2 > * {
+    margin-left: 0.3rem;
+    margin-right: 0.3rem;
+}
+</style>
+
+{% endblock %}

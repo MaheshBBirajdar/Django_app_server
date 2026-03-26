@@ -1,0 +1,276 @@
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-lg border-0 rounded-3">
+                <div class="card-header bg-primary text-white text-center rounded-top">
+                    <h3 class="mb-0"> Upload Picnic Photo</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm">
+                        {% csrf_token %}
+                        
+                        <!-- Title field -->
+                        <div class="mb-4">
+                            <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">Photo Title</label>
+                            <input type="text" 
+                                   class="form-control form-control-flat" 
+                                   id="{{ form.title.id_for_label }}" 
+                                   name="{{ form.title.name }}" 
+                                   placeholder="Enter title for photo"
+                                   {% if form.title.value %}value="{{ form.title.value }}"{% endif %}>
+                            {% if form.title.errors %}
+                                <div class="text-danger mt-1">
+                                    {% for error in form.title.errors %}
+                                        <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- File upload area -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-image text-primary"></i> Select Photo
+                            </label>
+                            <div class="drag-drop-area border rounded-3 p-4 text-center position-relative" id="dragDropArea">
+                                <div class="upload-icon mb-3">
+                                    <i class="bi bi-cloud-upload text-muted" style="font-size: 3rem;"></i>
+                                </div>
+                                <h5 class="text-muted mb-2">Drag and drop your photo here</h5>
+                                <p class="text-muted mb-3">or <span class="text-primary fw-semibold">click to browse</span></p>
+                                <p class="text-muted small mb-0">
+                                    <i class="bi bi-info-circle"></i> 
+                                    Supports: JPG, PNG, GIF (Max size: 10MB)
+                                </p>
+                                <input type="file" 
+                                       class="position-absolute w-100 h-100 opacity-0" 
+                                       id="{{ form.image.id_for_label }}" 
+                                       name="{{ form.image.name }}" 
+                                       accept="image/*"
+                                       style="top: 0; left: 0; cursor: pointer;">
+                            </div>
+                            {% if form.image.errors %}
+                                <div class="text-danger mt-2">
+                                    {% for error in form.image.errors %}
+                                        <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Preview area -->
+                        <div id="previewContainer" class="preview-container mb-4" style="display: none;">
+                            <div class="text-center">
+                                <div class="preview-wrapper d-inline-block position-relative">
+                                    <img id="previewImage" 
+                                         class="preview-image rounded-3 shadow-sm" 
+                                         alt="Preview" 
+                                         style="max-width: 100%; max-height: 300px; object-fit: cover;">
+                                    <div class="position-absolute top-0 end-0 m-2">
+                                        <button type="button" 
+                                                class="btn btn-sm btn-danger rounded-circle" 
+                                                id="removePreview"
+                                                style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="text-muted mt-2 mb-0">
+                                    <i class="bi bi-eye"></i> Photo preview
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Submit buttons -->
+                        <div class="d-flex justify-content-center mt-4">
+                            <button type="submit" class="btn btn-success px-4 me-2" style="border-radius: 25px;">
+                                <i class="bi bi-upload"></i> Upload
+                            </button>
+                            <a href="{% url 'picnic_gallery' %}" class="btn btn-secondary px-4 ms-2" style="border-radius: 25px;">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .drag-drop-area {
+        border: 2px dashed #dee2e6 !important;
+        background-color: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        min-height: 200px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .drag-drop-area:hover {
+        border-color: #007bff !important;
+        background-color: #e3f2fd;
+        box-shadow: 0 4px 8px rgba(0, 123, 255, 0.15);
+    }
+    
+    .drag-drop-area.dragover {
+        border-color: #007bff !important;
+        background-color: #e3f2fd;
+        box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+    }
+    
+    .drag-drop-area:hover .upload-icon i {
+        color: #007bff !important;
+        transform: scale(1.1);
+    }
+    
+    .preview-wrapper {
+        max-width: 200px;
+    }
+    
+</style>
+
+<script>
+    // Drag and drop functionality - FIXED VERSION
+    const dragDropArea = document.getElementById('dragDropArea');
+    const fileInput = document.getElementById('{{ form.image.id_for_label }}');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const removePreview = document.getElementById('removePreview');
+    
+    // Flag to prevent double file dialog opening
+    let isFileDialogOpen = false;
+
+    // Click to browse - FIXED to prevent double opening
+    dragDropArea.addEventListener('click', (e) => {
+        // Don't open if clicking on remove button or if dialog is already open
+        if (e.target.id === 'removePreview' || 
+            e.target.closest('#removePreview') || 
+            isFileDialogOpen) {
+            return;
+        }
+        
+        // Set flag to prevent multiple dialogs
+        isFileDialogOpen = true;
+        fileInput.click();
+        
+        // Reset flag after a delay to handle dialog cancellation
+        setTimeout(() => {
+            isFileDialogOpen = false;
+        }, 1000);
+    });
+
+    // Prevent file input click from bubbling up
+    fileInput.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    // Drag and drop events
+    dragDropArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dragDropArea.classList.add('dragover');
+    });
+
+    dragDropArea.addEventListener('dragleave', (e) => {
+        if (!dragDropArea.contains(e.relatedTarget)) {
+            dragDropArea.classList.remove('dragover');
+        }
+    });
+
+    dragDropArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDropArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+
+    // File input change event - FIXED to reset dialog flag
+    fileInput.addEventListener('change', (e) => {
+        // Reset the dialog flag immediately when file is selected or dialog is closed
+        isFileDialogOpen = false;
+        
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    // Remove preview functionality
+    removePreview.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fileInput.value = '';
+        previewContainer.style.display = 'none';
+        
+        // Reset dialog flag when removing preview
+        isFileDialogOpen = false;
+    });
+
+    // Handle file selection
+    function handleFileSelect(file) {
+        if (file && file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            alert('Please select a valid image file.');
+            fileInput.value = '';
+            previewContainer.style.display = 'none';
+        }
+    }
+
+    // Form validation
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        const title = document.getElementById('{{ form.title.id_for_label }}').value.trim();
+        const file = fileInput.files[0];
+        
+        if (!title) {
+            e.preventDefault();
+            alert('Please enter a title for your photo.');
+            document.getElementById('{{ form.title.id_for_label }}').focus();
+            return;
+        }
+        
+        if (!file) {
+            e.preventDefault();
+            alert('Please select an image to upload.');
+            return;
+        }
+        
+        // Optional: Show loading state
+        const submitBtn = e.target.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="bi bi-spinner-border spinner-border-sm"></i> Uploading...';
+        submitBtn.disabled = true;
+    });
+
+    // Optional: Handle window focus to reset dialog flag (in case user switches tabs)
+    window.addEventListener('focus', () => {
+        setTimeout(() => {
+            isFileDialogOpen = false;
+        }, 500);
+    });
+
+    // Optional: Handle file input focus/blur for better UX
+    fileInput.addEventListener('focus', () => {
+        dragDropArea.classList.add('dragover');
+    });
+
+    fileInput.addEventListener('blur', () => {
+        dragDropArea.classList.remove('dragover');
+    });
+</script>
+{% endblock %}

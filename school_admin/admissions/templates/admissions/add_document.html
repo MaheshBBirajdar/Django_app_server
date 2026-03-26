@@ -1,0 +1,33 @@
+
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-header bg-primary text-white text-center rounded-top">
+          <h3 class="mb-0">Upload {{ doc_name }}</h3>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="document" required>
+
+            <div class="d-flex justify-content-center mt-4">
+                <button type="submit" class="btn btn-success px-4 me-2">
+                    <i class="bi bi-upload"></i> Upload
+                </button>
+                <a href="{% url 'admission_detail' admission.id %}" class="btn btn-secondary px-4 ms-2">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

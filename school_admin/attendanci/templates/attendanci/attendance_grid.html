@@ -1,0 +1,284 @@
+
+{% extends "admissions/base.html" %}
+{% block content %}
+
+<div>
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-body">
+            <div class="header-section animate__animated mb-2">
+                <div class="row align-items-center">
+                    <div class="col-12">
+                        <h4 class="text-black mb-2 fw-bold"><i class="bi bi-calendar-check me-2"></i>Attendance Board</h4>
+                        <h6 class="text-black mb-3">Class: {{ student_class.name }} <small>({{ month_name }} {{ year }})</small></h6>
+                        <div>
+                            <div class="tab-nav">
+                                <div class="tab-item">
+                                    <span class="h5 text-dark mb-1">{{ total_students }}</span>
+                                    <span class="tab-label text-white">Total</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-dark mb-1">{{ marked_today }}</span>
+                                    <span class="tab-label text-white">Marked Today</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-warning mb-1">{{ remaining_today }}</span>
+                                    <span class="tab-label text-white">Remaining</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-success mb-1">{{ total_present }}</span>
+                                    <span class="tab-label text-white">Present</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-danger mb-1">{{ total_absent }}</span>
+                                    <span class="tab-label text-white">Absent</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-warning mb-1">{{ total_leave }}</span>
+                                    <span class="tab-label text-white">Leave</span>
+                                </div>
+                                <div class="tab-item">
+                                    <span class="h5 text-dark mb-1">
+                                        {% if total_students > 0 %}
+                                            {% widthratio marked_today total_students 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </span>
+                                    <span class="tab-label text-white">Attendance Rate</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="row align-items-center">
+                                <div class="col-md-6 mb-3 mb-md-0">
+                                    <div class="button-group"> 
+                                        <a href="{% url 'attendance_index' %}" class="btn btn-sm btn-gradient-secondary">
+                                            <i class="bi bi-arrow-left me-1"></i> Back
+                                        </a>
+                                        {% if user.is_superuser %}
+                                            <button type="submit" form="attendanceForm" class="btn btn-sm btn-gradient-primary me-2">
+                                                <i class="bi bi-save me-1"></i> Save Attendance
+                                            </button>
+                                            <a href="{% url 'export_attendance_summary_monthwise' student_class.id %}?month={{ month }}&year={{ year }}" 
+                                            class="btn btn-sm btn-gradient-secondary">Export Data</a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="month-navigation d-flex justify-content-md-end justify-content-center">
+                                        <a href="?month={{ prev_month.0 }}&year={{ prev_month.1 }}" class="btn btn-sm btn-gradient-secondary">
+                                            <i class="bi bi-chevron-left"></i> Previous
+                                        </a>
+                                        <button class="btn btn-sm btn-gradient-primary">{{ month_name }} {{ year }}</button>
+                                        <a href="?month={{ next_month.0 }}&year={{ next_month.1 }}" class="btn btn-sm btn-gradient-secondary">
+                                            Next <i class="bi bi-chevron-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrollable Table -->
+            <form method="post" id="attendanceForm">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <input type="hidden" name="month" value="{{ month }}">
+                <input type="hidden" name="year" value="{{ year }}">
+                <div class="table-responsive" style="max-height: 280px; overflow-y: auto;  max-width: 1130px; overflow-x: auto;">
+                    <table class="table smart-table mb-0">
+                        <thead style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th class="student-cell"><i class="bi bi-person-fill me-2"></i>Student Name</th>
+                                <th>ID</th>
+                                {% for d in date_list %}
+                                    <th class="{% if d == today %}today-column{% endif %}
+                                            {% if d in sundays %}sunday-col{% endif %}
+                                            {% if d in holiday_dates %}holiday-col{% endif %}"
+                                        {% if d in holiday_dates %}title="{{ holiday_dates}}"{% endif %}>
+                                        {{ d.day }}<br>
+                                        <small>{{ d|date:"D" }}</small>
+                                    </th>
+                                {% endfor %}
+                                <th>Present Days</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in grid %}
+                                <tr>
+                                    <td>{{ row.student.first_name }} {{ row.student.last_name }}</td>
+                                    <td>{{ row.student.id }}</td>
+                                        {% for d, cell in row.date_cells %}
+                                            <td class="{% if d == today %}today-column{% endif %}
+                                                    {% if d in sundays %}sunday-col{% endif %}
+                                                    {% if d in holiday_dates %}holiday-col{% endif %}">
+                                                {% if d in sundays %}
+                                                    <span class="text-muted">-</span>
+                                                {% elif d in holiday_dates %}
+                                                    <span class="text-muted">-</span>  {# just dash for clarity #}
+                                                {% else %}
+                                                    {% if cell %}
+                                                        {% if cell.status == "P" %}
+                                                            <span class="status-badge status-present">P</span>
+                                                        {% elif cell.status == "A" %}
+                                                            <span class="status-badge status-absent">A</span>
+                                                        {% elif cell.status == "L" %}
+                                                            <span class="status-badge status-leave">L</span>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        {% if d == today and can_mark_attendance %}
+                                                            <select class="form-select smart-select" name="att{{ row.student.id }}_{{ d.day }}" onchange="showSelection(this)">
+                                                                <option value="" selected>-</option>
+                                                                <option value="P">Present</option>
+                                                                <option value="A">Absent</option>
+                                                                <option value="L">Leave</option>
+                                                            </select>
+                                                            <span class="status-preview"></span>
+                                                        {% else %}
+                                                            <span class="text-muted">-</span>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                {% endif %}
+                                            </td>
+                                        {% endfor %}
+                                    <td class="text-center">{{ row.present_ratio }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="{{ date_list|length|add:2 }}" class="text-center text-muted py-4">
+                                        <i class="bi bi-person-x fs-1 mb-2"></i><br>
+                                        No students found in this class.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Enhanced JavaScript functionality
+function markAllPresent() {
+    const selects = document.querySelectorAll('.smart-select');
+    selects.forEach((select, index) => {
+        setTimeout(() => {
+            select.value = 'P';
+            select.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                select.style.transform = 'scale(1)';
+            }, 150);
+            showSelection(select);
+        }, index * 50);
+    });
+    showToast('All students marked as Present', 'success');
+}
+
+function showSelection(select) {
+    const span = select.nextElementSibling;
+    if (select.value === "P") {
+        span.innerHTML = '<span class="status-badge status-present">P</span>';
+    } else if (select.value === "A") {
+        span.innerHTML = '<span class="status-badge status-absent">A</span>';
+    } else if (select.value === "L") {
+        span.innerHTML = '<span class="status-badge status-leave">L</span>';
+    } else {
+        span.innerHTML = "";
+    }
+}
+
+function markAllAbsent() {
+    const selects = document.querySelectorAll('.smart-select');
+    selects.forEach((select, index) => {
+        setTimeout(() => {
+            select.value = 'A';
+            select.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                select.style.transform = 'scale(1)';
+            }, 150);
+            showSelection(select);
+        }, index * 50);
+    });
+    showToast('All students marked as Absent', 'warning');
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} position-fixed animate__animated animate__fadeInRight`;
+    toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    toast.innerHTML = `<i class="bi bi-info-circle-fill me-2"></i> ${message}`;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.classList.remove('animate__fadeInRight');
+        toast.classList.add('animate__fadeOutRight');
+        setTimeout(() => toast.remove(), 500);
+    }, 3000);
+}
+
+function showLoading() {
+    document.getElementById('loadingOverlay').style.display = 'flex';
+}
+
+function hideLoading() {
+    document.getElementById('loadingOverlay').style.display = 'none';
+}
+
+// Save attendance with confirmation and loading
+document.querySelector('form#attendanceForm').addEventListener('submit', function(e) {
+    const selects = document.querySelectorAll('.smart-select');
+    let hasChanges = false;
+    
+    selects.forEach(select => {
+        if (select.value !== '') {
+            hasChanges = true;
+        }
+    });
+    
+    if (hasChanges) {
+        if (!confirm('Are you sure you want to save the attendance records?')) {
+            e.preventDefault();
+            return;
+        }
+        showLoading();
+    } else {
+        e.preventDefault();
+        showToast('No changes to save', 'info');
+    }
+});
+
+// Add hover effects to table rows
+document.querySelectorAll('tbody tr').forEach(row => {
+    row.addEventListener('mouseenter', function() {
+        this.style.backgroundColor = 'rgba(102, 126, 234, 0.1)';
+    });
+    row.addEventListener('mouseleave', function() {
+        this.style.backgroundColor = '';
+    });
+});
+
+// Add change effects to selects
+document.querySelectorAll('.smart-select').forEach(select => {
+    select.addEventListener('change', function() {
+        this.style.borderColor = '#667eea';
+        this.style.boxShadow = '0 0 0 0.2rem rgba(102, 126, 234, 0.25)';
+        setTimeout(() => {
+            this.style.borderColor = '';
+            this.style.boxShadow = '';
+        }, 1000);
+    });
+});
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('tbody tr').forEach((row, index) => {
+        row.style.animationDelay = `${index * 0.1}s`;
+        row.classList.add('animate__animated', 'animate__fadeInLeft');
+    });
+});
+</script>
+
+{% endblock %}

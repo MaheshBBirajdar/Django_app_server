@@ -1,0 +1,13 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div style="max-width:500px;margin:40px auto;background:#232526;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.12);padding:32px;color:#e3e6ea;text-align:center;">
+    <img src="https://img.icons8.com/fluency/48/000000/handshake.png" alt="Welcome" style="margin-bottom:16px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+    <h2 style="color:#7fb3ff;font-weight:700;">Welcome to the Team!</h2>
+    <p style="font-size:18px;margin:18px 0 8px 0;">Dear <strong>{{ staff_name }}</strong>,</p>
+    <p style="font-size:16px;margin-bottom:18px;">We are excited to have you join us as <strong>{{ role }}</strong> {% if staff_class %}in <strong>{{ staff_class }}</strong>{% endif %}.</p>
+    <p style="font-size:16px;">Your joining date: <strong>{{ date_of_joining }}</strong></p>
+    <hr style="margin:24px 0;border-top:2px solid #7fb3ff;">
+    <p style="font-size:15px;color:#b0b3b8;">We look forward to your valuable contributions and wish you a successful journey with us!</p>
+    <p style="margin-top:24px;font-size:14px;color:#7fb3ff;">Best Regards,<br>School Admin Team</p>
+</div>
+{% endblock %}

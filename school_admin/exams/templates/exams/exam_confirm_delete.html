@@ -1,0 +1,118 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div class="page-wrap">
+  <div class="confirm-card">
+    <h2><i class="bi bi-exclamation-triangle-fill text-danger"></i> Confirm Delete</h2>
+    <p>Are you sure you want to delete <strong>{{ exam.title }}</strong> from class <strong>{{ exam.student_class.name }}</strong>?  
+    This will also delete all its schedules.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <a href="{% url 'exam_detail' exam.id %}" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Cancel
+        </a>
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash"></i> Yes, Delete
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+
+
+  /* Page wrapper to center content */
+  .page-wrap {
+    height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0d73d8;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  /* Compact card styling */
+  .confirm-card {
+    background: #fff;
+    padding: 30px 25px;
+    border-radius: 16px;
+    max-width: 480px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+
+  /* Heading */
+  .confirm-card h2 {
+    font-size: 24px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .confirm-card p {
+    font-size: 15px;
+    color: #4a5568;
+    line-height: 1.5;
+    margin-bottom: 25px;
+  }
+
+  /* Form actions */
+  .form-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-danger {
+    background: #e53e3e;
+    color: white;
+    border: none;
+  }
+
+  .btn-danger:hover {
+    background: #c53030;
+  }
+
+  .btn-secondary {
+    background: #edf2f7;
+    color: #2d3748;
+    border: none;
+  }
+
+  .btn-secondary:hover {
+    background: #e2e8f0;
+  }
+
+  /* Small screens adjustment */
+  @media (max-width: 400px) {
+    .confirm-card {
+      padding: 25px 15px;
+    }
+
+    .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+{% endblock %}

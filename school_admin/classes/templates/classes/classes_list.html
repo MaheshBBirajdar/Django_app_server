@@ -1,0 +1,137 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div class="container mt-4">
+  <!-- Page Title -->
+   <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm"
+         style="background: linear-gradient(90deg, #43cea2, #185a9d);">
+        <h4 class="text-white mb-0 fw-bold">
+            <i class="bi bi-journal-bookmark-fill"></i> Class Dashboard
+        </h4>
+        {% if user.is_superuser %}
+          <a href="{% url 'add_classes' %}" class="btn btn-success btn-sm same-width-btn rounded-pill"> <i class="bi bi-plus-circle me-1"></i>Add Class</a>
+        {% endif %}
+    </div>
+
+  <!-- Staff Table -->
+  <div class="card shadow-lg border-0 rounded-4 class-card-bg">
+    <div class="card-body">
+
+      <!-- Scrollable Table -->
+      <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+        <table class="table table-hover table-bordered align-middle class-table">
+          <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+            <tr style="text-align: center;">
+              <th scope="col">Sr No</th>
+              <th scope="col">Class</th>
+              <th scope="col">Fees (INR)</th>
+              <th scope="col">Remarks</th>
+              {% if user.is_superuser %}
+                <th scope="col">Assign</th>
+                <th scope="col">Actions</th>
+              {% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in classes %}
+            <tr style="text-align: center;">
+              <td style="font-weight: 600;">{{ forloop.counter }}</td>
+              <td style="text-align: left; font-weight: 500; color: #185a9d;">{{ s.name }}</td>
+
+              <td>
+                {% if s.fee_structure %}
+                  <span class="badge bg-gradient bg-info text-dark">{{ s.fee_structure.admission_fees }}</span>
+                {% else %}
+                  <span class="text-muted">No fees set</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if s.fee_structure.remarks %}
+                  <span class="badge bg-gradient bg-secondary text-dark">{{ s.fee_structure.remarks }}</span>
+                {% else %}
+                  <span class="text-muted">None</span>
+                {% endif %}
+              </td>
+
+              {% if user.is_superuser %}
+                <td> 
+                  <a href="#" class="btn btn-sm btn-outline-secondary rounded-pill">Assign Teacher</a>
+                </td>
+                
+                <td>
+                  <a href="{% url 'edit_class' s.pk %}" class="btn btn-sm btn-outline-success rounded-pill">Edit</a>
+                  <a href="{% url 'delete_class' s.pk %}" class="btn btn-sm btn-outline-danger rounded-pill">Delete</a>
+                </td>
+              {% endif %}
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">No data available</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+<!-- Custom CSS -->
+<style>
+  body {
+    background: #232946;
+  }
+  .class-card-bg {
+    background: linear-gradient(135deg, #f8fafc 60%, #e0e7ff 100%);
+    color: #232946;
+    border-left: 8px solid #43cea2;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 6px 24px rgba(67,206,162,0.10);
+  }
+  .class-table th, .class-table td {
+    vertical-align: middle !important;
+    font-size: 1rem;
+    border: 1px solid #e3e3e3;
+    background: #fff;
+    color: #232946;
+  }
+  .class-table thead th {
+    background: #232946;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 0;
+    border: 1px solid #e3e3e3;
+  }
+  .class-table tbody tr {
+    background: #fff;
+    transition: background 0.2s;
+  }
+  .class-table tbody tr:hover {
+    background: #f4f6fa;
+  }
+  .badge {
+    font-size: 0.95rem;
+    padding: 0.4em 0.9em;
+    border-radius: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    background: #e9ecef;
+    color: #232946;
+    box-shadow: none;
+  }
+  .btn-success, .btn-outline-success, .btn-outline-danger, .btn-outline-secondary {
+    font-weight: 500;
+    border-radius: 20px;
+    padding: 6px 18px;
+    box-shadow: 0 2px 8px rgba(67,206,162,0.10);
+  }
+  .btn-success:hover, .btn-outline-success:hover, .btn-outline-danger:hover, .btn-outline-secondary:hover {
+    opacity: 0.92;
+  }
+  .same-width-btn {
+    min-width: 120px;
+  }
+</style>
+
+{% endblock %}
+

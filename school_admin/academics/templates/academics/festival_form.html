@@ -1,0 +1,33 @@
+{% extends 'admissions/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="container mt-2">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-header bg-primary text-white text-center rounded-top">
+          <h3 class="mb-0">{% if form.instance.id %}Edit{% else %}Add{% endif %} Festival Form</h3>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form|crispy }}
+
+            <div class="d-flex justify-content-center mt-4">
+                <button type="submit" class="btn btn-success px-4 me-2" style="border-radius: 25px;">
+                    <i class="bi bi-save"></i> Submit
+                </button>
+                <a href="{% url 'festival_list' %}" class="btn btn-secondary px-4 ms-2" style="border-radius: 25px;">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </a>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

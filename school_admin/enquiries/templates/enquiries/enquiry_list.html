@@ -1,0 +1,110 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm"
+         style="background: linear-gradient(90deg, #43cea2, #185a9d);">
+        <h4 class="text-white mb-0 fw-bold"><i class="bi bi-chat-dots me-2"></i> Enquiries</h4>
+        <a href="{% url 'enquiry_create' %}" class="btn btn-success btn-sm shadow-sm rounded-pill">
+            <i class="bi bi-plus-circle me-1"></i> New Enquiry
+        </a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+      {% for enquiry in enquiries %}
+        <div class="col">
+          <div class="enquiry-card card shadow-lg border-0 rounded-4 h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center mb-2">
+                  <span class="enquiry-icon bg-gradient bg-info me-3"><i class="bi bi-person-lines-fill"></i></span>
+                  <h6 class="card-title text-dark fw-bold mb-0">{{ enquiry.name }}</h6>
+                </div>
+                <p class="mb-1"><strong>Enquiry:</strong> <span class="badge bg-gradient bg-primary text-dark"><i class="bi bi-tag me-1"></i> {{ enquiry.get_enquiry_type_display }}</span></p>
+                <p class="mb-1"><strong>Status:</strong> <span class="badge bg-info text-dark">{{ enquiry.status }}</span></p>
+                <p class="mb-1" style="font-size:0.85rem;"> <strong>Date:</strong> {{ enquiry.created_at|date:'d M Y' }}</p>
+              </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-start ps-2">
+              <a href="{% url 'enquiry_detail' enquiry.id %}" class="btn btn-sm btn-primary me-1 rounded-pill"><i class="bi bi-eye"></i> View</a>
+              {% if user.is_superuser %}
+                <form method="post" action="{% url 'enquiry_delete' enquiry.id %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-danger rounded-pill"><i class="bi bi-trash"></i> Delete</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12 text-center mt-5">
+          <div class="p-5 rounded shadow" style="background: #2c2c3a;">
+            <i class="bi bi-emoji-frown display-4 text-warning mb-3"></i>
+            <h5 class="text-white">No enquiries found.</h5>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+</div>
+
+<style>
+/* Stylish, compact card */
+.enquiry-card {
+  border-radius: 18px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  background: linear-gradient(135deg, #f8fafc 0%, #e0e7ff 100%);
+  box-shadow: 0 6px 24px rgba(67,206,162,0.10);
+  position: relative;
+  margin: 0 auto;
+}
+.enquiry-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 12px 32px rgba(67,206,162,0.18);
+}
+.enquiry-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.0rem;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(67,206,162,0.08);
+  margin-bottom: 8px;
+}
+.card-footer {
+  border-top: 1px solid #eaeaea;
+  background: #f8fafc;
+  border-bottom-left-radius: 18px !important;
+  border-bottom-right-radius: 18px !important;
+}
+.badge {
+  font-size: 0.7rem;
+  padding: 0.4em 0.9em;
+  border-radius: 14px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 4px rgba(67,206,162,0.08);
+}
+.bg-gradient {
+    background: linear-gradient(90deg, #38b6ff 0%, #7ee7f5 100%) !important;
+}
+.btn {
+    border-radius: 20px;
+    font-weight: 400;
+    transition: all 0.2s;
+}
+.btn:hover {
+    transform: scale(1.07);
+    opacity: 0.95;
+}
+.btn-sm {
+  padding: 2px 10px;
+  font-size: 0.8rem;
+}
+.enquiry-card p {
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+</style>
+
+{% endblock %}

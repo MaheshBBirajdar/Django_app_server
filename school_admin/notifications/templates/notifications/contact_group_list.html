@@ -1,0 +1,33 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h3 class="text-white mb-4">Parent Contact Group</h3>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Class</th>
+                        <th>Parent Contact(s)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in contacts %}
+                    <tr>
+                        <td>{{ c.student_name }}</td>
+                        <td>{{ c.student_class }}</td>
+                        <td>
+                            {{ c.contact_number1 }}{% if c.contact_number2 %} &amp; {{ c.contact_number2 }}{% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center">No contacts found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <a href="{% url 'notification_groups' %}" class="btn btn-outline-secondary text-white mt-3">Back to Groups</a>
+</div>
+{% endblock %}

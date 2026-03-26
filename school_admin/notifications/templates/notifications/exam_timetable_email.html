@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; color: #333; }
+    .header { background: #4CAF50; color: white; padding: 6px; text-align: center; }
+    .exam-block { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 6px; }
+    .exam-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 8px; border: 1px solid #ccc; font-size: 13px; text-align: left; }
+    th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Exam Timetable - {{ class_name }}</h2>
+    <p>Action: {{ action|capfirst }}</p>
+  </div>
+
+  {% for c in classes %}
+    {% for exam in c.exams.all %}
+      <div class="exam-block">
+        <div class="exam-title">{{ exam.title }}</div>
+        <p><strong>From:</strong> {{ exam.start_date }}{% if exam.end_date %} <strong>to</strong> {{ exam.end_date }}{% endif %}</p>
+        {% if exam.description %}<p>{{ exam.description }}</p>{% endif %}
+
+        {% if exam.schedules.all %}
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Room</th>
+                <th>Marks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in exam.schedules.all %}
+                <tr>
+                  <td>{{ s.subject.name }}</td>
+                  <td>{{ s.exam_date }}</td>
+                  <td>{{ s.start_time }}{% if s.end_time %} - {{ s.end_time }}{% endif %}</td>
+                  <td>{{ s.room|default:"TBA" }}</td>
+                  <td>{{ s.max_marks|default:"-" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p><em>No schedules added yet</em></p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% endfor %}
+
+  <p>Regards,<br>School Administration</p>
+</body>
+</html>

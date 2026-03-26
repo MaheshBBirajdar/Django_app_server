@@ -1,0 +1,525 @@
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+
+<div class="page-wrap">
+  <div class="exam-container">
+    <div class="exam-header">
+      <div class="header-content">
+        <div class="icon-wrapper">
+          <i class="bi bi-clipboard-check"></i>
+        </div>
+        <div>
+          <h2 class="exam-title">{{ student_class.name }}</h2>
+          <p class="exam-subtitle">{% if is_edit %}Edit Exam & Schedules{% else %}Create New Exam & Schedules{% endif %}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-card">
+      <form method="post" id="examForm">
+        {% csrf_token %}
+
+        <div class="form-section">
+          <h4 class="section-title">
+            <i class="bi bi-info-circle"></i> Exam Details
+          </h4>
+          <div class="form-content">
+            {{ exam_form|crispy }}
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h4 class="section-title">
+            <i class="bi bi-calendar-week"></i> Exam Schedules
+            <span class="schedule-count">{{ subjects.count }} subject(s) in this class</span>
+          </h4>
+          <div class="schedules-info">
+            <p><i class="bi bi-lightbulb"></i> Tip: Add a schedule for each subject. Click "Add Schedule" to add more rows.</p>
+          </div>
+
+          {{ formset.management_form }}
+
+          <div id="schedule-forms-container">
+            {% for form in formset %}
+              <div class="schedule-form-wrapper" data-form-index="{{ forloop.counter0 }}">
+                <div class="schedule-form-header">
+                  <span class="schedule-number">Schedule {{ forloop.counter }}</span>
+                  {% if formset.can_delete %}
+                    <button type="button" class="delete-schedule-btn" onclick="removeSchedule(this)">
+                      <i class="bi bi-trash"></i> Remove
+                    </button>
+                  {% endif %}
+                </div>
+                <div class="schedule-form-body">
+                  {% for field in form.visible_fields %}
+                    <div class="form-field {% if field.name == 'subject' %}field-full-width{% endif %}">
+                      {{ field|as_crispy_field }}
+                    </div>
+                  {% endfor %}
+                  {% for hidden in form.hidden_fields %}
+                    {{ hidden }}
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <div id="empty-form-template" style="display: none;">
+            <div class="schedule-form-wrapper" data-form-index="__prefix__">
+              <div class="schedule-form-header">
+                <span class="schedule-number">Schedule New</span>
+                <button type="button" class="delete-schedule-btn" onclick="removeSchedule(this)">
+                  <i class="bi bi-trash"></i> Remove
+                </button>
+              </div>
+              <div class="schedule-form-body">
+                {% for field in formset.empty_form.visible_fields %}
+                  <div class="form-field {% if field.name == 'subject' %}field-full-width{% endif %}">
+                    {{ field|as_crispy_field }}
+                  </div>
+                {% endfor %}
+                {% for hidden in formset.empty_form.hidden_fields %}
+                  {{ hidden }}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <button type="button" class="add-schedule-btn" onclick="addScheduleForm()">
+            <i class="bi bi-plus-circle"></i> Add Another Schedule
+          </button>
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'class_exams' student_class.id %}" class="btn-custom btn-secondary">
+            <i class="bi bi-x-circle"></i> Cancel
+          </a>
+          <button type="submit" class="btn-custom btn-primary">
+            <i class="bi bi-check-circle"></i> {% if is_edit %}Update{% else %}Create{% endif %} Exam
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script id="formset-config" type="application/json">
+{
+  "totalFormCount": {{ formset.total_form_count }},
+  "maxForms": {{ formset.max_num }}
+}
+</script>
+
+<script>
+// Read configuration from JSON script tag
+const config = JSON.parse(document.getElementById('formset-config').textContent);
+// We get the initial form count from Django. This is the correct number of forms.
+let formCount = config.totalFormCount; 
+const maxForms = config.maxForms;
+
+// FIX: Get the empty form template from the new hidden div
+const emptyFormTemplateHtml = document.getElementById('empty-form-template').innerHTML;
+const container = document.getElementById('schedule-forms-container');
+const totalFormsInput = document.getElementById('id_schedules-TOTAL_FORMS');
+
+// The standard Django formset factory uses '__prefix__' as a placeholder 
+// which must be replaced with the current form count.
+const formPrefix = 'schedules'; 
+
+function addScheduleForm() {
+if (formCount >= maxForms && maxForms !== null) {
+alert('Maximum number of schedules reached.');
+return;
+}
+
+// FIX: Replace the '__prefix__' in the template with the current formCount
+let newFormHtml = emptyFormTemplateHtml.replace(/__prefix__/g, formCount);
+
+// Convert the HTML string into a DOM element
+const tempDiv = document.createElement('div');
+tempDiv.innerHTML = newFormHtml.trim();
+const newForm = tempDiv.firstChild;
+
+// Update form number display and data-form-index
+newForm.querySelector('.schedule-number').textContent = 'Schedule ' + (formCount + 1);
+newForm.setAttribute('data-form-index', formCount);
+
+// Ensure delete button is functional
+const deleteBtn = newForm.querySelector('.delete-schedule-btn');
+if (deleteBtn) {
+deleteBtn.onclick = function() { removeSchedule(this); };
+}
+
+container.appendChild(newForm);
+formCount++;
+
+// Update TOTAL_FORMS
+totalFormsInput.value = formCount;
+}
+
+function removeSchedule(button) {
+const wrapper = button.closest('.schedule-form-wrapper');
+
+// Get all visible forms (including those marked for deletion but hidden)
+const allForms = Array.from(container.querySelectorAll('.schedule-form-wrapper'));
+
+// Get only the currently *visible* forms (not marked for deletion)
+const visibleForms = allForms.filter(form => {
+    // Check if the form is not the one being deleted right now and not hidden
+    const isCurrent = form === wrapper;
+    const isMarkedForDeletion = form.querySelector('input[name$="-DELETE"]:checked');
+    return form.style.display !== 'none' || (isMarkedForDeletion && !isCurrent);
+}).filter(form => form.style.display !== 'none' || form === wrapper); // The element itself is still in the DOM and possibly visible before removal
+
+// Re-calculate visible count considering the one being removed
+if (visibleForms.length <= 1) {
+alert('At least one schedule is required.');
+return;
+}
+
+// Check if this form has a DELETE checkbox (for existing schedules)
+const deleteCheckbox = wrapper.querySelector('input[name$="-DELETE"]');
+if (deleteCheckbox) {
+// Mark for deletion instead of removing
+deleteCheckbox.checked = true;
+wrapper.style.display = 'none';
+// Total forms count remains the same when marking for deletion
+} else {
+// Remove newly added, unsaved forms completely
+wrapper.remove();
+formCount--;
+totalFormsInput.value = formCount;
+}
+
+// Renumber remaining visible schedules
+const remainingVisible = Array.from(container.children).filter(child => child.style.display !== 'none');
+remainingVisible.forEach((schedule, index) => {
+// Only update the text for the forms that are left visible
+schedule.querySelector('.schedule-number').textContent = 'Schedule ' + (index + 1);
+});
+
+// If an unsaved form was removed, re-index subsequent unsaved forms
+if (!deleteCheckbox) {
+    const allScheduleWrappers = Array.from(container.querySelectorAll('.schedule-form-wrapper'));
+    // Re-index only forms that do NOT have an ID field (i.e., unsaved forms)
+    let newFormIndex = allScheduleWrappers.filter(w => !w.querySelector('input[name$="-id"]')).length;
+    
+    allScheduleWrappers.forEach((wrapper, index) => {
+        const hasId = wrapper.querySelector('input[name$="-id"]');
+        const formIndexAttr = parseInt(wrapper.getAttribute('data-form-index'));
+        
+        if (!hasId && formIndexAttr >= formCount) { // It's a dynamically added form and its index is too high
+            // The re-indexing logic for forms is complex and error-prone.
+            // A simpler, safer approach is to only renumber the display index 
+            // and rely on Django's management form index for POST.
+            // Since we only *decrement* formCount and rely on 'newFormIndex'
+            // in the 'add' function, we should be fine without full re-indexing.
+            // However, to ensure correct POST data for the next dynamic form, 
+            // the current `formCount` must be used.
+        }
+    });
+}
+}
+
+// FIX: Renumber on initial load to correct any display issues from extra=X
+document.addEventListener('DOMContentLoaded', () => {
+    const remainingVisible = Array.from(container.children).filter(child => child.style.display !== 'none');
+    remainingVisible.forEach((schedule, index) => {
+    schedule.querySelector('.schedule-number').textContent = 'Schedule ' + (index + 1);
+    });
+});
+</script>
+
+
+<style>
+  .page-wrap {
+    min-height: 100vh;
+    /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+    padding: 40px 20px;
+  }
+  
+  .exam-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  
+  .exam-header {
+    background: white;
+    border-radius: 16px 16px 0 0;
+    padding: 30px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+  }
+  
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  
+  .icon-wrapper {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+  }
+  
+  .exam-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0;
+  }
+  
+  .exam-subtitle {
+    font-size: 16px;
+    color: #718096;
+    margin: 5px 0 0 0;
+  }
+  
+  .form-card {
+    background: white;
+    border-radius: 0 0 16px 16px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  }
+  
+  .form-section {
+    margin-bottom: 40px;
+  }
+  
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #edf2f7;
+  }
+  
+  .section-title i {
+    color: #667eea;
+  }
+  
+  .schedule-count {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 400;
+    color: #718096;
+  }
+  
+  .schedules-info {
+    background: #eef2ff;
+    border-left: 4px solid #667eea;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+  }
+  
+  .schedules-info p {
+    margin: 0;
+    color: #4a5568;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .schedules-info i {
+    color: #667eea;
+    font-size: 18px;
+  }
+  
+  .form-content {
+    margin-bottom: 20px;
+  }
+  
+  #schedule-forms-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  
+  .schedule-form-wrapper {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #e2e8f0;
+    transition: all 0.3s ease;
+  }
+  
+  .schedule-form-wrapper:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+  }
+  
+  .schedule-form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  
+  .schedule-number {
+    font-weight: 700;
+    color: #667eea;
+    font-size: 15px;
+  }
+  
+  .delete-schedule-btn {
+    background: #fff5f5;
+    color: #e53e3e;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+  }
+  
+  .delete-schedule-btn:hover {
+    background: #e53e3e;
+    color: white;
+    transform: scale(1.05);
+  }
+  
+  .schedule-form-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+  
+  .form-field {
+    grid-column: span 1;
+  }
+  
+  .field-full-width {
+    grid-column: span 2;
+  }
+  
+  .add-schedule-btn {
+    width: 100%;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+  
+  .add-schedule-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+  
+  .form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    padding-top: 30px;
+    border-top: 2px solid #f7fafc;
+  }
+  
+  .btn-custom {
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+  }
+  
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+  }
+  
+  .btn-secondary:hover {
+    background: #cbd5e0;
+    transform: translateY(-2px);
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .page-wrap {
+      padding: 20px 15px;
+    }
+    
+    .exam-header, .form-card {
+      padding: 25px 20px;
+    }
+    
+    .header-content {
+      flex-direction: column;
+      text-align: center;
+    }
+    
+    .icon-wrapper {
+      width: 60px;
+      height: 60px;
+      font-size: 28px;
+    }
+    
+    .exam-title {
+      font-size: 24px;
+    }
+    
+    .schedule-form-body {
+      grid-template-columns: 1fr;
+    }
+    
+    .form-field,
+    .field-full-width {
+      grid-column: span 1;
+    }
+    
+    .form-actions {
+      flex-direction: column;
+    }
+    
+    .btn-custom {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+{% endblock %}

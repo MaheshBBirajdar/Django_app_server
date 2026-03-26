@@ -1,0 +1,341 @@
+{% extends 'admissions/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid vh-100 d-flex flex-column mt-4 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded shadow-sm flex-shrink-0"
+       style="background: linear-gradient(90deg, #43cea2, #185a9d);">
+    <h4 class="text-white mb-0 fw-bold">
+      <i class="bi bi-person-badge-fill"></i> Admission Dashboard
+    </h4>
+    <a href="{% url 'admission_form' %}" class="btn btn-success btn-sm same-width-btn rounded-pill">
+      <i class="bi bi-check-circle me-1"></i>Enroll Now
+    </a>
+  </div>
+
+  <div class="card shadow-lg border-0 rounded-4 admin-card-bg flex-grow-1 d-flex flex-column" style="min-height: 0;">
+    <div class="card-body d-flex flex-column" style="padding: 1.5rem; overflow: hidden;">
+
+    <!-- Toolbar -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 flex-shrink-0">
+        <!-- Search -->
+        <form method="get" class="d-flex align-items-center" style="max-width: 320px; margin-left: auto;">
+          <div class="input-group">
+            <button class="btn btn-flat" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+            <input type="text" name="q" class="form-control form-control-flat" 
+                  placeholder="Search here"
+                  value="{{ query|default_if_none:'' }}">
+          </div>
+        </form>
+
+        <!-- Sort + Filters -->
+        <div class="d-flex gap-2" style="margin-right: 0;">
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary dropdown-toggle"  type="button" id="sortMenu" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-arrow-down-up"></i> Sort
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sortMenu">
+              <li>
+                <a class="dropdown-item {% if sort == 'name' %}active{% endif %}"
+                  href="?sort=name&order={% if sort == 'name' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  Name {% if sort == 'name' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item {% if sort == 'app_no' %}active{% endif %}"
+                  href="?sort=app_no&order={% if sort == 'app_no' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  App. ID {% if sort == 'app_no' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item {% if sort == 'class' %}active{% endif %}"
+                  href="?sort=class&order={% if sort == 'class' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  Class {% if sort == 'class' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item {% if sort == 'date' %}active{% endif %}"
+                  href="?sort=date&order={% if sort == 'date' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  Admission Date {% if sort == 'date' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item {% if sort == 'status' %}active{% endif %}"
+                  href="?sort=status&order={% if sort == 'status' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  Status {% if sort == 'status' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+
+              <li>
+                <a class="dropdown-item {% if sort == 'payment' %}active{% endif %}"
+                  href="?sort=payment&order={% if sort == 'payment' and order == 'asc' %}desc{% else %}asc{% endif %}">
+                  Payment {% if sort == 'payment' %}<i class="bi bi-caret-{{ order }}"></i>{% endif %}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Filter Offcanvas Button with Badge -->
+          <button class="btn btn-sm btn-outline-secondary position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterPanel">
+            <i class="bi bi-funnel"></i> Filters
+            {% if applied_filters > 0 %}
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              {{ applied_filters }}
+            </span>
+            {% endif %}
+          </button>
+        </div>
+
+        <!-- Filter Panel (Offcanvas) -->
+        <div class="offcanvas offcanvas-end" tabindex="-1" id="filterPanel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Filters</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+          </div>
+          <div class="offcanvas-body">
+            <form method="get">
+
+              <!-- Class -->
+              <div>
+                <label for="class" class="form-label small fw-semibold mb-1">Class</label>
+                <select name="class" id="class" class="form-select form-select-sm">
+                  <option value="">All</option>
+                  {% for class_obj in available_classes %}
+                    <option value="{{ class_obj.name }}" {% if student_class == class_obj.name %}selected{% endif %}>
+                        {{ class_obj.name|title }}
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Status -->
+              <div>
+                <label for="status" class="form-label small fw-semibold mb-1">Status</label>
+                <select name="status" id="status" class="form-select form-select-sm">
+                  <option value="">All</option>
+                  <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending</option>
+                  <option value="APPROVED" {% if status == "APPROVED" %}selected{% endif %}>Approved</option>
+                  <option value="CANCELLED" {% if status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+                </select>
+              </div>
+
+              <!-- Stage -->
+              <div>
+                <label for="stage" class="form-label small fw-semibold mb-1">Stage</label>
+                <select name="stage" id="stage" class="form-select form-select-sm">
+                  <option value="">All</option>
+                  <option value="APPLIED" {% if admission_stage == "APPLIED" %}selected{% endif %}>Applied</option>
+                  <option value="INTERVIEW" {% if admission_stage == "INTERVIEW" %}selected{% endif %}>Interview</option>
+                  <option value="DOCUMENT_VERIFICATION" {% if admission_stage == "DOCUMENT_VERIFICATION" %}selected{% endif %}>Document Verification</option>
+                  <option value="ADMITTED" {% if admission_stage == "ADMITTED" %}selected{% endif %}>Admitted</option>
+                </select>
+              </div>
+
+              <!-- Payment -->
+              <div>
+                <label for="payment" class="form-label small fw-semibold mb-1">Payment Status</label>
+                <select name="payment" id="payment" class="form-select form-select-sm">
+                  <option value="">All</option>
+                  <option value="Paid" {% if payment == "Paid" %}selected{% endif %}>Paid</option>
+                  <option value="Partial" {% if payment == "Partial" %}selected{% endif %}>Partial</option>
+                  <option value="Unpaid" {% if payment == "Unpaid" %}selected{% endif %}>Unpaid</option>
+                </select>
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-sm btn-primary w-100">Apply Filters</button>
+                <a href="{% url 'admission_dashboard' %}" class="btn btn-sm btn-secondary w-100">Reset</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+
+  <!-- Admissions Table -->
+      <div class="table-container" style="min-height: 0;">
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered align-middle admin-table mb-0">
+            <thead class="table-dark" style="position: sticky; top: 0; z-index: 2;">
+              <tr style="text-align: center;">
+                <th>Sr.No</th>
+                <th>Name</th>
+                <th>App. ID</th>
+                <th>Class</th>
+                <th>Applied Date</th>
+                <th>Admission Date</th>
+                <th>Status</th>
+                <th>Stage</th>
+                <th>Payment status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for admission in admissions %}
+              <tr class="align-middle">
+                <td style="text-align: center; font-weight: 600;">{{ forloop.counter }}</td>
+                <td>
+                  <a href="{% url 'admission_detail' admission.id %}" class="text-primary">
+                    {{ admission.student.first_name }} {{ admission.student.last_name }}
+                  </a>
+                </td>
+                <td style="text-align: center;">{{admission.application_no}}</td>
+                <td><span class="badge bg-gradient bg-info text-dark">{{ admission.student_class.student_class }}</span></td>
+                <td style="text-align: center;">{{ admission.applied_date }}</td>
+                <td style="text-align: center;">{{ admission.admission_date }}</td>
+                <td style="text-align: center;">
+                  <span class="badge 
+                    {% if admission.status == 'APPROVED' %} bg-success
+                    {% elif admission.status == 'PENDING' %} bg-warning text-dark
+                    {% elif admission.status == 'CANCELLED' %} bg-danger
+                    {% endif %} admin-badge">
+                    {{ admission.status }}
+                  </span>
+                </td>
+                <td style="text-align: center;">
+                  <span class="badge 
+                    {% if admission.admission_stage == 'ADMITTED' %} bg-success
+                    {% elif admission.admission_stage == 'DOCUMENT_VERIFICATION' %} bg-info
+                    {% elif admission.admission_stage == 'INTERVIEW' %} bg-warning text-dark
+                    {% elif admission.admission_stage == 'APPLIED' %} bg-secondary
+                    {% endif %} admin-badge">
+                    
+                    {% if admission.admission_stage == 'DOCUMENT_VERIFICATION' %}
+                      Doc. Verification
+                    {% else %}
+                      {{ admission.get_admission_stage_display }}
+                    {% endif %}
+                    
+                  </span>
+                </td>
+                <td style="text-align: center;">
+                  <span class="badge 
+                    {% if admission.payment_status == 'Paid' %} bg-success
+                    {% elif admission.payment_status == 'Partial' %} bg-info
+                    {% elif admission.payment_status == 'Unpaid' %} bg-danger
+                    {% elif admission.payment_status == 'Refund Initiated' %} bg-warning text-dark
+                    {% elif admission.payment_status == 'Refunded' %} bg-success
+                    {% endif %} admin-badge">
+                    {{ admission.payment_status }}
+                  </span>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="9" class="text-center text-muted">No admissions found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Delete Button -->
+      <div class="mt-3 flex-shrink-0">
+        <form action="{% url 'delete_all_admissions' %}" method="post" 
+              onsubmit="return confirm('⚠️ Are you sure you want to delete all admissions?');" 
+              style="display:inline;">
+            {% csrf_token %}
+            {% if admissions %}
+            <button type="submit" class="btn btn-danger btn-sm same-width-btn rounded-pill">
+                <small>Delete All Admissions</small>
+            </button>
+            {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom CSS -->
+<style>
+  body {
+    background: #232946;
+    overflow: hidden;
+    height: 100vh;
+  }
+  
+  .admin-card-bg {
+    background: linear-gradient(135deg, #f8fafc 60%, #e0e7ff 100%);
+    color: #232946;
+    border-left: 8px solid #43cea2;
+    box-shadow: 0 6px 24px rgba(67,206,162,0.10);
+  }
+  
+  .table-container {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 300px;
+  }
+  
+  .table-responsive {
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+  
+  .admin-table {
+    width: 100%;
+  }
+  
+  .admin-table th, .admin-table td {
+    vertical-align: middle !important;
+    font-size: 1rem;
+    border: 1px solid #e3e3e3;
+    background: #fff;
+    color: #232946;
+  }
+  
+  .admin-table thead th {
+    background: #232946;
+    color: #fff;
+    font-weight: 400;
+    border-radius: 0;
+    border: 1px solid #e3e3e3;
+  }
+  
+  .admin-table tbody tr {
+    background: #fff;
+  }
+  
+  .admin-table tbody tr:hover {
+    background: #f4f6fa;
+  }
+  
+  .admin-badge {
+    border-radius: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    background: #e9ecef;
+    color: #232946;
+    box-shadow: none;
+  }
+  
+  .btn-success {
+    font-weight: 500;
+    border-radius: 20px;
+    padding: 6px 18px;
+    box-shadow: 0 2px 8px rgba(67,206,162,0.10);
+  }
+  
+  .btn-success:hover {
+    opacity: 0.92;
+  }
+  
+  .btn-danger {
+    font-weight: 500;
+    border-radius: 20px;
+    padding: 6px 18px;
+    box-shadow: 0 2px 8px rgba(255,0,0,0.10);
+  }
+  
+  .same-width-btn {
+    min-width: 120px;
+  }
+</style>
+
+{% endblock %}

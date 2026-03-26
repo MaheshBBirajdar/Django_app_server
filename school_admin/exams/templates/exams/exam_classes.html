@@ -1,0 +1,349 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+
+<div class="page-wrap">
+  <div class="exam-class-container">
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="header-content">
+        <div class="class-info">
+          <div class="class-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+          </div>
+          <div>
+            <h2 class="class-title">{{ student_class.name }}</h2>
+            <p class="class-subtitle">Examination Management</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="{% url 'exam_dashboard' %}" class="btn btn-light btn-sm action-btn">
+            <i class="bi bi-arrow-left"></i> Back
+          </a>
+          {% if user.is_superuser %}
+            {% if exams %}
+              <a href="{% url 'exam_create' %}?class={{ student_class.id }}" class="btn btn-primary btn-sm action-btn">
+                <i class="bi bi-plus-circle"></i> Create Exam
+              </a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Exam Cards Grid -->
+    {% if exams %}
+      <div class="exams-grid">
+        {% for exam in exams %}
+          <div class="exam-card">
+            <!-- Card Header -->
+            <div class="card-header-custom">
+              <h5 class="exam-card-title">{{ exam.title }}</h5>
+              {% if exam.is_published %}
+                <span class="status-badge published">
+                  <i class="bi bi-check-circle-fill"></i> Published
+                </span>
+              {% else %}
+                <span class="status-badge draft">
+                  <i class="bi bi-circle"></i> Draft
+                </span>
+              {% endif %}
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body-custom">
+              <div class="date-section">
+                <div class="date-item-inline">
+                  <i class="bi bi-calendar-check"></i>
+                  <div>
+                    <span class="date-label">Start</span>
+                    <span class="date-value text-black">{{ exam.start_date }}</span>
+                  </div>
+                </div>
+                {% if exam.end_date %}
+                <div class="date-item-inline">
+                  <i class="bi bi-calendar-x"></i>
+                  <div>
+                    <span class="date-label">End</span>
+                    <span class="date-value text-black">{{ exam.end_date }}</span>
+                  </div>
+                </div>
+                {% endif %}
+              </div>
+
+              <!-- Schedules Section -->
+              <div class="schedules-section">
+                <div class="section-header">
+                  <i class="bi bi-clock-history"></i>
+                  <span>Schedules</span>
+                  {% if exam.schedules.all %}
+                    <span class="schedule-count">{{ exam.schedules.all|length }}</span>
+                  {% endif %}
+                </div>
+
+                {% if exam.schedules.all %}
+                  <div class="schedules-list">
+                    {% for s in exam.schedules.all %}
+                      <div class="schedule-item">
+                        <div class="schedule-subject">
+                          <i class="bi bi-book"></i>
+                          <span class="subject-name">{{ s.subject.name }}</span>
+                        </div>
+                        <div class="schedule-details">
+                          <div class="detail-row">
+                            <i class="bi bi-clock"></i>
+                            <span>{{ s.start_time }}{% if s.end_time %} - {{ s.end_time }}{% endif %}</span>
+                          </div>
+                          {% if s.room %}
+                          <div class="detail-row">
+                            <i class="bi bi-door-open"></i>
+                            <span>Room {{ s.room }}</span>
+                          </div>
+                          {% endif %}
+                          {% if s.max_marks %}
+                          <div class="detail-row">
+                            <i class="bi bi-star"></i>
+                            <span>{{ s.max_marks }} marks</span>
+                          </div>
+                          {% endif %}
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="no-schedules">
+                    <i class="bi bi-calendar-x"></i>
+                    <p>No schedules yet</p>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="card-footer-custom">
+              <a href="{% url 'exam_detail' exam.id %}" class="btn btn-outline-secondary btn-sm rounded-pill text-black">
+                Details <i class="bi bi-arrow-right-circle"></i>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <!-- Empty State -->
+      <div class="empty-state-card">
+        <div class="empty-icon">
+          <i class="bi bi-inbox"></i>
+        </div>
+        <h5 class="empty-title">No Exams</h5>
+        {% if user.is_superuser %}
+          <p class="empty-text">Create the first exam for this class</p>
+          <a href="{% url 'exam_create' %}?class={{ student_class.id }}" class="btn btn-primary btn-sm action-btn">
+            <i class="bi bi-plus-circle"></i> Create Exam
+          </a>
+        {% else %}
+          <p class="empty-text">No exams found for this class.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+/* Wrapper */
+.page-wrap {
+  padding: 20px;
+  /* background: #0b75e0; */
+}
+
+/* Container */
+.exam-class-container {
+  max-width: 1100px;
+  margin: auto;
+}
+
+/* Header */
+.header-section {
+  background: linear-gradient(135deg, #080b0e, #e5e5ee);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 25px;
+  color: #fff;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+}
+.class-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.class-icon {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 22px;
+}
+.class-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0;
+}
+.class-subtitle {
+  font-size: 14px;
+  opacity: 0.9;
+}
+.header-actions a {
+  margin-left: 10px;
+}
+
+/* Exam Grid */
+.exams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+/* Exam Card */
+.exam-card {
+  background: skyblue;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  transition: 0.2s ease;
+}
+.exam-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+
+/* Card Header */
+.card-header-custom {
+  padding: 14px 18px;
+  border-bottom: 1px solid #eee;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.exam-card-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* Status badges */
+.status-badge {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.status-badge.published {
+  background: #e0f7ea;
+  color: #059669;
+}
+.status-badge.draft {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* Card Body */
+.card-body-custom {
+  padding: 16px;
+}
+.date-section {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 15px;
+}
+.date-item-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.date-label {
+  font-weight: 600;
+  display:block;
+}
+.date-value {
+  font-size: 13px;
+  color: #555;
+}
+
+/* Schedules */
+.section-header {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.schedule-count {
+  background:#e5e7eb;
+  border-radius: 10px;
+  font-size:12px;
+  padding: 2px 6px;
+}
+.schedule-item {
+  padding: 10px;
+  background:#f9fafb;
+  border-left: 3px solid #4f46e5;
+  border-radius:6px;
+  margin-bottom: 8px;
+}
+.schedule-subject {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.detail-row {
+  font-size: 13px;
+  color: #555;
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+/* Footer */
+.card-footer-custom {
+  padding: 12px 18px;
+  border-top: 1px solid #eee;
+  text-align: right;
+}
+.view-details-btn {
+  font-size: 13px;
+  color:#4f46e5;
+  text-decoration: none;
+  font-weight: 600;
+}
+.view-details-btn:hover {
+  text-decoration: underline;
+}
+
+/* Empty state */
+.empty-state-card {
+  background: linear-gradient(135deg, #080b0e, #4f46e5);
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  color: #fff;
+}
+.empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+.empty-title {
+  font-size: 20px;
+  margin-bottom: 6px;
+}
+.empty-text {
+  font-size: 14px;
+  opacity:0.9;
+  margin-bottom: 15px;
+}
+</style>
+
+{% endblock %}

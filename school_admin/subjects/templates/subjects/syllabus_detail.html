@@ -1,0 +1,24 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card">
+    <div class="card-body">
+      <h4>{{ syllabus.title }}</h4>
+      <p><strong>Class:</strong> {{ syllabus.subject.student_class.name }}</p>
+      <p><strong>Subject:</strong> {{ syllabus.subject.name }}</p>
+      <p><strong>Effective:</strong> {{ syllabus.effective_from }}{% if syllabus.effective_to %} - {{ syllabus.effective_to }}{% endif %}</p>
+      <p>{{ syllabus.description }}</p>
+      {% if syllabus.file %}
+        <p><a href="{{ syllabus.file.url }}" target="_blank">Download file</a></p>
+      {% endif %}
+      <div class="mt-3">
+        {% if user.is_superuser %}
+          <a href="{% url 'syllabus_edit' syllabus.id %}" class="btn btn-primary">Edit</a>
+          <a href="{% url 'syllabus_delete' syllabus.id %}" class="btn btn-danger ms-2">Delete</a>
+        {% endif %}
+        <a href="{% url 'class_detail' syllabus.subject.student_class.id %}" class="btn btn-dark btn-sm text-white">Back</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

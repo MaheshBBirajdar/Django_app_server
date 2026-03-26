@@ -1,0 +1,59 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Approved</title>
+    <style>
+        body { font-family: 'Inter', Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 20px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .header { background-color: #10B981; color: #ffffff; padding: 30px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 700; }
+        .content { padding: 30px; color: #333333; line-height: 1.6; }
+        .content p { margin: 0 0 15px; }
+        .details-box { background-color: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 5px solid #059669; margin: 20px 0; }
+        .details-box p { margin: 5px 0; }
+        .details-box strong { display: inline-block; width: 150px; }
+        .button-area { text-align: center; margin: 25px 0; }
+        .button { display: inline-block; padding: 12px 25px; background-color: #059669; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600; }
+        .footer { background-color: #eeeeee; color: #777777; padding: 20px; text-align: center; font-size: 12px; border-top: 1px solid #dddddd; }
+        .footer a { color: #059669; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Admission Confirmed!</h1>
+            <p style="margin-top: 10px;">Welcome to the XYZ family, {{ student_name }}.</p>
+        </div>
+        <div class="content">
+            <p>Dear {{ parent_name }},</p>
+            
+            <p>We are delighted to inform you that the application for <strong>{{ student_name }}</strong> has been officially <strong>APPROVED</strong> by the Admissions Committee.</p>
+
+            <div class="details-box">
+                <p><strong>Application Number:</strong> {{ application_no }}</p>
+                <p><strong>Admitted to Class:</strong> {{ student_class_name }}</p>
+                <p><strong>Admission Date:</strong> {{ admission_date }}</p>
+            </div>
+            
+            <p>This marks the beginning of an exciting journey. Please log into your parent portal to complete any remaining enrollment formalities, including tuition payment setup and orientation scheduling.</p>
+
+            <div class="button-area">
+                <a href="{{ login_url_with_next }}" class="button">Go to Admission Portal</a>
+            </div>
+
+            <p>If you have any questions regarding the next steps, please do not hesitate to contact us.</p>
+            
+            <p>Sincerely,</p>
+            <p>The Admissions Team</p>
+        </div>
+        <div class="footer">
+            <p>Contact us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+            <p>&copy; {{ "now"|date:"Y" }} Your Educational Institution. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

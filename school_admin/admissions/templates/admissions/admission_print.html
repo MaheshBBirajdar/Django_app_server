@@ -1,0 +1,209 @@
+{% extends 'admissions/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+    <!-- Action Buttons (hidden during print) -->
+    <div class="d-flex justify-content-between align-items-center no-print mb-3">
+        <h3 class="text-white">Student Admission Receipt</h3>
+        <div>
+            <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+            <a href="{% url 'admission_detail' admission.id %}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+        </div>
+    </div>
+
+    <!-- Printable Receipt -->
+    <div class="receipt-container">
+        <div class="receipt">
+            
+            <!-- Header Section -->
+            <div class="receipt-header">
+                <h1 class="school-name">XYZ School</h1>
+                <p class="school-info">
+                    123 Education Street, Knowledge City, State - 123456<br>
+                    Phone: +91-1234567890 | Email: info@xyzschool.edu<br>
+                    Website: www.xyzschool.edu
+                </p>
+                <div class="receipt-title">ADMISSION RECEIPT</div>
+            </div>
+
+            <!-- Application Info Bar -->
+            <div style="display: flex; justify-content: space-between; margin: 15px 0; font-size: 13px;">
+                <div><strong>Application No:</strong> {{ admission.application_no }}</div>
+                <div><strong>Date:</strong> {{ admission.admission_date|date:"d-M-Y" }}</div>
+                <div><strong>Academic Year:</strong> 2025-2026</div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <!-- Student Information -->
+            <div class="info-section">
+                <div class="section-title">Student Information</div>
+                
+                <div class="student-photo-section">
+                    <div class="photo-container">
+                        {% if admission.student.photo %}
+                            <img src="{{ admission.student.photo.url }}" class="student-photo" alt="Student Photo">
+                        {% else %}
+                            <div class="student-photo" style="display: flex; align-items: center; justify-content: center; background: #f0f0f0;">
+                                <span style="color: #999;">N/A</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="student-details">
+                        <div class="info-row">
+                            <span class="info-label">Student Name:</span>
+                            <span class="info-value">{{ admission.student.first_name|upper }} {{ admission.student.last_name|upper }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Date of Birth:</span>
+                            <span class="info-value">{{ admission.student.date_of_birth|date:"d-M-Y" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Gender:</span>
+                            <span class="info-value">{{ admission.student.gender|default:"N/A" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Class Applied For:</span>
+                            <span class="info-value">{{ admission.student_class.student_class }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Admission Status:</span>
+                            <span class="info-value">{{ admission.status|upper }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Admission Stage:</span>
+                            <span class="info-value">{{ admission.admission_stage }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="thin-divider"></div>
+
+            <!-- Parent/Guardian Information -->
+            <div class="info-section">
+                <div class="section-title">Parent/Guardian Information</div>
+                
+                <div class="info-row">
+                    <span class="info-label">Parent/Guardian Name:</span>
+                    <span class="info-value">{{ admission.parent_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Relation to Student:</span>
+                    <span class="info-value">{{ admission.relation_to_student }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Contact Number:</span>
+                    <span class="info-value">{{ admission.phone_number }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email Address:</span>
+                    <span class="info-value">{{ admission.parent_email }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Residential Address:</span>
+                    <span class="info-value">{{ admission.address }}</span>
+                </div>
+            </div>
+
+            <div class="thin-divider"></div>
+
+            <!-- Payment Information -->
+            <div class="info-section">
+                <div class="section-title">Fee & Payment Details</div>
+                
+                <table class="payment-table">
+                    <thead>
+                        <tr>
+                            <th>Particulars</th>
+                            <th style="text-align: right; width: 150px;">Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Admission Fees</td>
+                            <td style="text-align: right;">{{ admission.student_class.admission_fees|default:"0.00" }}</td>
+                        </tr>
+                        <tr>
+                            <td>Amount Paid</td>
+                            <td style="text-align: right;">{{ admission.payment_done|default:"0.00" }}</td>
+                        </tr>
+                        <tr class="total-row">
+                            <td>Remaining Fee</td>
+                            <td style="text-align: right;">{{ admission.remaining_fee|default:"0.00" }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="padding: 10px;">
+                                <strong>Payment Status:</strong> 
+                                <span class="status-badge status-{{ admission.payment_status|lower }}">
+                                    {{ admission.payment_status|upper }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Payment History Table -->
+            <div class="info-section">
+                <div class="section-title">Payment History</div>
+                
+                {% if admission.student.payments.all %}
+                    <table class="payment-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Sr. No.</th>
+                                <th>Payment Date</th>
+                                <th>Payment Method</th>
+                                <th style="text-align: right; width: 150px;">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in admission.student.payments.all %}
+                            <tr>
+                                <td style="text-align: center;">{{ forloop.counter }}</td>
+                                <td>{{ payment.payment_date|date:"d-M-Y" }}</td>
+                                <td>{{ payment.get_payment_method_display }}</td>
+                                <td style="text-align: right;">{{ payment.amount }}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="total-row">
+                                <td colspan="3" style="text-align: right;"><strong>Total Paid:</strong></td>
+                                <td style="text-align: right;"><strong>{{ admission.payment_done|default:"0.00" }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="padding: 10px; margin: 0; font-style: italic; color: #666;">
+                        No payment records available yet.
+                    </p>
+                {% endif %}
+            </div>
+
+            <!-- Important Note -->
+            <div class="note-section">
+                <strong>Important Note:</strong> This is a computer-generated receipt. Please preserve this document for future reference. 
+                For any queries, please contact the admission office during working hours (9:00 AM - 5:00 PM).
+            </div>
+
+            <!-- Footer with Signatures -->
+            <div class="receipt-footer">
+                <div class="signature-box">
+                    <div class="signature-line">Parent/Guardian Signature</div>
+                </div>
+                <div class="signature-box">
+                    <div class="signature-line">Admission Officer</div>
+                </div>
+                <div class="signature-box">
+                    <div class="signature-line">Principal's Seal & Signature</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

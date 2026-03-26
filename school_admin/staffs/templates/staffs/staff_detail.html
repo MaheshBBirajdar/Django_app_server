@@ -1,0 +1,104 @@
+{% extends 'admissions/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <!-- Staff Card -->
+            <div class="card shadow-sm">
+                <div class="row g-0">
+                    <div class="col-md-4 text-center">
+                        {% if staff.photo %}
+                            <img src="{{ staff.photo.url }}" class="img-fluid rounded-start" alt="{{ staff.first_name }}" style="max-height:200px; object-fit:cover;">
+                        {% else %}
+                            {% if staff.gender == "MALE" %}
+                                <img src="{% static 'img/male.png' %}" class="img-fluid rounded-start" alt="Default Male" style="max-height:200px; object-fit:cover;">
+                            {% elif staff.gender == "FEMALE" %}
+                                <img src="{% static 'img/female.png' %}" class="img-fluid rounded-start" alt="Default Female" style="max-height:200px; object-fit:cover;">
+                            {% else %}
+                                <img src="{% static 'img/default.jpg' %}" class="img-fluid rounded-start" alt="Default" style="max-height:200px; object-fit:cover;">
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h4 class="card-title">{{ staff.first_name }} {{ staff.last_name }}</h4>
+                            <p class="mb-1"><strong>Staff ID:</strong> {{ staff.staff_id }}</p>
+                            <p class="mb-1"><strong>Class:</strong> {% if staff.staff_class %} {{ staff.staff_class.name }} {% else %} N/A {% endif %}</p>
+                            <p class="mb-1"><strong>Role:</strong> {{ staff.role }}</p>
+                            <p class="mb-1"><strong>Joined On:</strong> {{ staff.created_at|date:"d M Y" }}</p>
+
+                            <div class="mt-3">
+                                {% if user.is_superuser %}
+                                    <a href="{% url 'edit_staff' staff.id %}" class="btn btn-warning btn-sm">Edit</a>
+                                    <a href="{% url 'delete_staff' staff.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?');">Delete</a>
+                                {% endif %}
+                                <a href="{% url 'staff_list' %}" class="btn btn-dark btn-sm">Back</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demographic Info -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">Demographic Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Date of Birth:</strong> {{ staff.date_of_birth|date:"d M Y"|default:"-" }}</p>
+                    <p><strong>Gender:</strong> {{ staff.gender }}</p>
+                    <p><strong>Email:</strong> {{ staff.email }}</p>
+                    <p><strong>Phone:</strong> {{ staff.phone_number }}</p>
+                    <p><strong>Address:</strong> {{ staff.address|default:"-" }}</p>
+                    <p><strong>Nationality:</strong> {{ staff.nationality|default:"Indian" }}</p>
+                </div>
+            </div>
+
+            <!-- Professional Info -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">Professional Information</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Qualification:</strong> {{ staff.qualification|default:"-" }}</p>
+                    <p><strong>Years of Experience:</strong> {{ staff.years_of_experience|default:"-" }}</p>
+                    <p><strong>Previous Employer:</strong> {{ staff.previous_employer|default:"-" }}</p>
+                    <p><strong>Date of Joining:</strong> {{ staff.date_of_joining|date:"d M Y"|default:"-" }}</p>
+                    <p><strong>Experience Letter:</strong>
+                        {% if staff.experience_letter %}
+                            <a href="{{ staff.experience_letter.url }}" target="_blank" class="btn btn-success btn-sm">Download</a>
+                        {% else %}
+                            <span class="text-muted">Not uploaded</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Staff History -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Staff History</h6>
+                </div>
+                <div class="card-body p-2">
+                    {% if history %}
+                    <ul class="list-group list-group-flush">
+                        {% for h in history %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ h.action }}
+                            <span class="badge bg-secondary">{{ h.date }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted mb-0">No history available.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'admissions/base.html' %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-gradient bg-warning text-dark rounded-top d-flex align-items-center justify-content-center">
+                    <i class="bi bi-arrow-counterclockwise display-6 me-2"></i>
+                    <h4 class="mb-0 text-center">Initiate Refund</h4>
+                </div>
+                <div class="card-body p-4">
+
+                    {# ✅ Display validation errors if any #}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                {% for field, errors in form.errors.items %}
+                                    <li><strong>{{ field|capfirst }}:</strong> {{ errors|join:", " }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-4 p-3 rounded bg-light border">
+                        <div class="d-flex align-items-center mb-2">
+                            <div>
+                                <span class="fw-bold fs-5">{{ admission.student.first_name }} {{ admission.student.last_name }}</span><br>
+                                <span class="badge bg-primary">App No: {{ admission.application_no }}</span>
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <span class="text-muted">Total Paid:</span>
+                                <span class="fw-bold text-success">₹{{ admission.payment_done }}</span>
+                            </div>
+                            <div class="col-6">
+                                <span class="text-muted">Status:</span>
+                                <span class="fw-bold">{{ admission.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" class="mt-2">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Refund Amount</label>
+                            <input type="text" class="form-control bg-light" value="{{ admission.payment_done }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Refund Date</label>
+                            <input type="text" class="form-control bg-light"
+                                   value="{{ form.refund_date.initial|default:form.refund_date.value }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.refund_method.label_tag }}
+                            {{ form.refund_method }}
+                            {% if form.refund_method.errors %}
+                                <div class="text-danger small">{{ form.refund_method.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-warning w-100 py-2 fw-bold">
+                            <i class="bi bi-arrow-counterclockwise"></i> Confirm Refund
+                        </button>
+
+                        <a href="{% url 'admission_detail' admission.id %}"
+                           class="btn btn-outline-secondary w-100 mt-2 py-2">
+                            <i class="bi bi-arrow-left"></i> Back to Details
+                        </a>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

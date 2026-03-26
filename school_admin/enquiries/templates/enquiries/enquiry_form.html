@@ -1,0 +1,82 @@
+{% extends 'admissions/base.html' %}
+{% load crispy_forms_tags %}
+{% block content %}
+<div class="container" style="margin-top: 20px;">
+    <div class="card shadow-lg border-0 mx-auto rounded-4" style="max-width:600px; max-height: 500px;">
+        <div class="card-header bg-gradient bg-success text-white d-flex align-items-center py-3 px-4">
+            <i class="bi bi-ui-checks me-2 fs-5"></i>
+            <h5 class="mb-0">{% if enquiry %}Edit Enquiry{% else %}New Enquiry{% endif %}</h5>
+        </div>
+        <form method="post" class="p-4">
+            {% csrf_token %}
+            {{ form|crispy }}
+
+            <div class="d-flex justify-content-end gap-3 mt-4">
+                <a href="{% url 'enquiry_list' %}" class="btn btn-outline-secondary px-4 rounded-pill">
+                    <i class="bi bi-arrow-left me-1"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary px-4 rounded-pill shadow-sm">
+                    {% if enquiry %}<i class="bi bi-pencil-square me-1"></i> Update{% else %}<i class="bi bi-send me-1"></i> Submit{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+
+/* Card Header */
+.card-header {
+    font-size: 1.2rem;
+    border-top-left-radius: 16px !important;
+    border-top-right-radius: 16px !important;
+}
+
+/* Floating Labels */
+.form-floating > label {
+    color: #555;
+    font-size: 0.9rem;
+}
+.form-floating > input,
+.form-floating > select,
+.form-floating > textarea {
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    background-color: #f9f9f9;
+    padding: 2rem 0.75rem !important;
+    height: calc(3.5rem + 2px) !important;
+}
+.form-floating > input:focus,
+.form-floating > select:focus,
+.form-floating > textarea:focus {
+    border-color: #198754;
+    box-shadow: 0 0 6px rgba(25,135,84,0.25);
+    background-color: #fff;
+}
+.form-floating > input:placeholder-shown:not(:focus) + label,
+.form-floating > select:placeholder-shown:not(:focus) + label,
+.form-floating > textarea:placeholder-shown:not(:focus) + label {
+    opacity: 0.6;
+    transform: translateY(0.5rem);
+}
+.form-floating > input:not(:placeholder-shown),
+.form-floating > select:not(:placeholder-shown),
+.form-floating > textarea:not(:placeholder-shown) {
+    background-color: #fff;
+}
+.form-floating > input:focus + label,
+.form-floating > select:focus + label,
+.form-floating > textarea:focus + label {
+    opacity: 1;
+    color: #198754;
+    transform: translateY(-0.5rem) scale(0.95);
+}
+
+/* Buttons */
+.btn {
+    font-weight: 500;
+    transition: all 0.25s ease-in-out;
+}
+
+</style>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'admissions/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+    body {
+        background: #232946;
+    }
+    .staff-card {
+        background: linear-gradient(135deg, #f8fafc 60%, #e0e7ff 100%);
+        color: #232946;
+        border-left: 8px solid #43cea2;
+        transition: all 0.3s ease-in-out;
+        box-shadow: 0 6px 24px rgba(67,206,162,0.10);
+        border-radius: 18px !important;
+        overflow: hidden;
+    }
+    .staff-card:hover {
+        transform: translateY(-8px) scale(1.03);
+        background: linear-gradient(135deg, #e0e7ff 80%, #f8fafc 100%);
+        box-shadow: 0 12px 32px rgba(67,206,162,0.18);
+    }
+    .staff-photo {
+        height: 150px;
+        object-fit: cover;
+        border-top-left-radius: 18px !important;
+        border-top-right-radius: 18px !important;
+        box-shadow: 0 2px 8px rgba(67,206,162,0.08);
+    }
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+        border-radius: 12px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        box-shadow: 0 1px 4px rgba(67,206,162,0.08);
+    }
+    .badge.bg-success {
+        background: linear-gradient(90deg, #43cea2, #185a9d);
+        color: #fff;
+    }
+    .badge.bg-dark {
+        background: linear-gradient(90deg, #232946, #185a9d);
+        color: #fff;
+    }
+    .btn-success {
+        font-weight: 500;
+        border-radius: 20px;
+        padding: 6px 18px;
+        box-shadow: 0 2px 8px rgba(67,206,162,0.10);
+    }
+    .btn-success:hover {
+        opacity: 0.92;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 p-3 rounded shadow-sm"
+         style="background: linear-gradient(90deg, #43cea2, #185a9d);">
+        <h4 class="text-white mb-0 fw-bold">
+            <i class="bi bi-people-fill"></i> Staff Dashboard
+        </h4>
+        {% if staffs %}
+            {% if user.is_superuser %}
+                <a href="{% url 'add_staff' %}" class="btn btn-success btn-sm shadow-sm">
+                    <i class="bi bi-plus-circle"></i> Add Staff
+                </a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Staff Grid -->
+    <div class="row g-4">
+        {% for s in staffs %}
+        <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="staff-card card shadow-sm h-100 d-flex flex-column border-0">
+                <!-- Staff Photo -->
+                {% if s.photo %}
+                    <img src="{{ s.photo.url }}" class="img-fluid staff-photo" alt="{{ s.first_name }}">
+                {% else %}
+                    {% if s.gender == "MALE" %}
+                        <img src="{% static 'img/male.png' %}" class="img-fluid staff-photo" alt="Default Male">
+                    {% elif s.gender == "FEMALE" %}
+                        <img src="{% static 'img/female.png' %}" class="img-fluid staff-photo" alt="Default Female">
+                    {% else %}
+                        <img src="{% static 'img/default.jpg' %}" class="img-fluid staff-photo" alt="Default">
+                    {% endif %}
+                {% endif %}
+
+                <!-- Card Body -->
+                <div class="card-body text-center p-3 mt-auto">
+                    <!-- Staff Name -->
+                    <h6 class="card-title mb-2 fw-bold">
+                        <a href="{% url 'staff_detail' s.id %}" title="View details" class="text-success">
+                            <u>{{ s.first_name }} {{ s.last_name }}</u>                 
+                        </a>
+                    </h6>
+                    
+                    <!-- Class & Role Badges -->
+                    <p class="mb-0">
+                        <span class="badge bg-success me-1" title="Class">{% if s.staff_class %} {{ s.staff_class.name }} {% else %} N/A {% endif %}</span>
+                        <span class="badge bg-dark" title="Role">{{ s.role }}</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center mt-5">
+            <div class="p-5 rounded shadow" style="background: #2c2c3a;">
+                <i class="bi bi-emoji-frown display-4 text-warning mb-3"></i>
+                <h5 class="text-white">No staff available </h5>
+                <a href="{% url 'add_staff' %}" class="btn btn-success btn-sm shadow-sm">
+                    <i class="bi bi-plus-circle"></i> Add Staff
+                </a>
+                <p class="text-white">Please add new staff using the button above.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
